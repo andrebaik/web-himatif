@@ -232,7 +232,7 @@ export default function PengurusPage() {
             <div className="absolute inset-0">
               {selectedMember.foto ? (
                 <img
-                  src={assetUrl(selectedMember.foto)}
+                  src={assetUrl(selectedMember.foto) || ''}
                   alt={`Foto profil ${selectedMember.nama}`}
                   className="w-full h-full object-cover"
                 />

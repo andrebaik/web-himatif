@@ -52,11 +52,11 @@ export default function Pengaturan() {
   const handleSave = async () => {
     setSaving(true)
     try {
-      const formatMySQL = (val: string) => {
-        if (!val) return null
-        // Input "2026-07-23T16:00" -> "2026-07-23 16:00:00"
-        return val.replace('T', ' ') + ':00'
-      }
+  const formatMySQL = (val: string) => {
+    if (!val) return undefined
+    // Input "2026-07-23T16:00" -> "2026-07-23 16:00:00"
+    return val.replace('T', ' ') + ':00'
+  }
       await updateSettingsApi({
         registration_open: formatMySQL(form.registration_open),
         registration_close: formatMySQL(form.registration_close),
