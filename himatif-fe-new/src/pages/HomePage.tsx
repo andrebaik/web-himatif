@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import NewsCard from '@/components/common/NewsCard'
 import RotatingText from '@/components/common/RotatingText'
+import MagicRings from '@/components/common/MagicRings'
 import DeveloperSection from '@/components/common/DeveloperSection'
 import { GlareHover } from '@/components/ui/glare-hover'
 import { getAllBeritaApi } from '@/api/berita.api'
@@ -35,15 +36,15 @@ export default function HomePage() {
                 Tempat{' '}
                 <RotatingText
                   texts={['Berkembang', 'Berorganisasi', 'Berinovasi', 'Belajar', 'Aspirasi', 'Kolaborasi', 'Bersosialisasi']}
-                  mainClassName="px-4 sm:px-4 md:px-5 bg-orange-500 text-black overflow-hidden py-1 sm:py-1.5 md:py-3 rounded-lg"
+                  mainClassName="px-4 sm:px-4 md:px-5 bg-orange-500 text-black overflow-hidden pt-1 sm:pt-1.5 md:pt-3 pb-2 sm:pb-2.5 md:pb-4 rounded-lg"
                   staggerFrom="last"
                   initial={{ y: '80%', opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: '-80%', opacity: 0 }}
                   staggerDuration={0.025}
-                  splitLevelClassName="overflow-hidden pb-0.5 sm:pb-1 md:pb-1"
+                  splitLevelClassName="overflow-hidden pb-2 sm:pb-2.5 md:pb-3"
                   transition={{ type: 'spring', damping: 30, stiffness: 400 }}
-                  rotationInterval={2000}
+                  rotationInterval={2500}
                   animatePresenceMode="popLayout"
                   animatePresenceInitial={false}
                 />
@@ -68,8 +69,23 @@ export default function HomePage() {
                 </Link>
               </div>
             </motion.div>
-            <div className="hidden lg:flex items-center justify-center">
-              <GlareHover className="rounded-full" color="#ffffff" opacity={0.3} duration={1500}>
+            <div className="hidden lg:flex items-center justify-center relative">
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <MagicRings
+                  color="#F97316"
+                  colorTwo="#EA580C"
+                  ringCount={5}
+                  speed={0.8}
+                  attenuation={8}
+                  lineThickness={1.5}
+                  baseRadius={0.4}
+                  radiusStep={0.08}
+                  opacity={0.6}
+                  blur={2}
+                  rotation={15}
+                />
+              </div>
+              <GlareHover className="rounded-full relative z-10" color="#ffffff" opacity={0.3} duration={1500}>
                 <img src="/logo-himatif.png" alt="HIMATIF" className="w-120 h-auto" />
               </GlareHover>
             </div>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { InstagramLogo, LinkedinLogo, GithubLogo } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
-import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import PengurusCard from '@/components/common/PengurusCard'
 import { getAllPengurusApi } from '@/api/pengurus.api'
@@ -9,10 +8,10 @@ import type { Pengurus } from '@/types'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { assetUrl } from '@/lib/utils'
 
-function SectionHeader({ title }: { title: string }) {
+function SectionHeader({ title, accent = 'primary' }: { title: string; accent?: 'primary' | 'orange' }) {
   return (
     <div className="flex items-center gap-3 mb-8">
-      <div className="w-1 h-6 rounded-full bg-primary" />
+      <div className={`w-1 h-6 rounded-full ${accent === 'orange' ? 'bg-orange-500' : 'bg-primary'}`} />
       <h2 className="text-xl font-bold text-foreground tracking-tight">{title}</h2>
     </div>
   )
@@ -40,28 +39,31 @@ export default function PengurusPage() {
       .finally(() => setLoading(false))
   }, [])
 
+  const specialRoles = ['ketua bendahara', 'ketua sekretaris', 'bendahara umum', 'sekretaris umum', 'sekertaris umum', 'staff bendahara', 'staff sekretaris', 'staff sekertaris']
+
+  const ketuaHimpunan = pengurus.filter(p => p.jabatan.toLowerCase().includes('ketua himpunan'))
+
   const pimpinan = pengurus
     .filter(p => {
       const j = p.jabatan.toLowerCase()
-      return j.includes('ketua') || j.includes('bendahara umum') || j.includes('sekretaris umum') || j.includes('sekertaris umum')
+      return (j.includes('ketua') || j.includes('bendahara umum') || j.includes('sekretaris umum') || j.includes('sekertaris umum')) && !j.includes('ketua himpunan') && !specialRoles.some(r => j.includes(r))
     })
     .sort((a, b) => {
       const rank: Record<string, number> = {
         'ketua': 1, 'wakil ketua': 2,
-        'bendahara umum': 3, 'sekretaris umum': 4, 'sekertaris umum': 4,
       }
       const ar = Object.entries(rank).find(([k]) => a.jabatan.toLowerCase().includes(k))
       const br = Object.entries(rank).find(([k]) => b.jabatan.toLowerCase().includes(k))
       return (ar?.[1] ?? 99) - (br?.[1] ?? 99)
     })
 
-  const specialRoles = ['bendahara umum', 'sekretaris umum', 'sekertaris umum', 'staff bendahara', 'staff sekretaris', 'staff sekertaris']
   const bendaharaSekretaris = pengurus
-    .filter(p => specialRoles.some(r => p.jabatan.toLowerCase().includes(r)))
+    .filter(p => (specialRoles.some(r => p.jabatan.toLowerCase().includes(r)) || p.divisi_id === 1) && !p.jabatan.toLowerCase().includes('ketua himpunan'))
     .sort((a, b) => {
       const rank: Record<string, number> = {
-        'bendahara umum': 1, 'sekretaris umum': 2, 'sekertaris umum': 2,
-        'staff bendahara': 3, 'staff sekretaris': 4, 'staff sekertaris': 4,
+        'ketua bendahara': 1, 'ketua sekretaris': 2,
+        'bendahara umum': 3, 'sekretaris umum': 4, 'sekertaris umum': 4,
+        'staff bendahara': 5, 'staff sekretaris': 6, 'staff sekertaris': 6,
       }
       const ar = Object.entries(rank).find(([k]) => a.jabatan.toLowerCase().includes(k))
       const br = Object.entries(rank).find(([k]) => b.jabatan.toLowerCase().includes(k))
@@ -147,6 +149,21 @@ export default function PengurusPage() {
               viewport={{ once: true }}
               className="space-y-16"
             >
+              {ketuaHimpunan.length > 0 && (
+                <div>
+                  <SectionHeader title="Ketua Himpunan" accent="orange" />
+                  <div className="max-w-sm mx-auto">
+                    {ketuaHimpunan.map((member, i) => (
+                      <PengurusCard
+                        key={member.id}
+                        pengurus={member}
+                        index={i}
+                        onClick={() => setSelectedMember(member)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
               {pimpinan.length > 0 && (
                 <div>
                   <SectionHeader title="Pimpinan" />
@@ -207,103 +224,92 @@ export default function PengurusPage() {
         isOpen={!!selectedMember}
         onClose={() => setSelectedMember(null)}
         variant="fullscreen"
+        aria-labelledby="member-name"
       >
         {selectedMember && (
-          <div className="relative overflow-hidden rounded-2xl bg-[#121212]">
-            <div className="relative">
+          <div className="relative w-full max-w-sm mx-auto max-h-[85vh] aspect-[3/4] bg-black overflow-hidden rounded-2xl">
+            {/* Full-bleed background photo */}
+            <div className="absolute inset-0">
               {selectedMember.foto ? (
                 <img
-                  src={assetUrl(selectedMember.foto)!}
-                  alt={selectedMember.nama}
-                  className="w-full object-cover block max-h-[55vh]"
+                  src={assetUrl(selectedMember.foto)}
+                  alt={`Foto profil ${selectedMember.nama}`}
+                  className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-48 bg-gradient-to-b from-[#1a1a1a] to-[#0c0c0c]" />
+                <div className="w-full h-full bg-gradient-to-br from-[#1a1a1a] via-[#0c0c0c] to-[#0a0a0a] flex items-center justify-center">
+                  <span className="text-[12rem] font-bold text-white/5">{selectedMember.nama.charAt(0)}</span>
+                </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/15 to-transparent pointer-events-none" />
-              <div className="absolute bottom-0 left-0 right-0 p-6 pointer-events-none">
-                <span className="inline-block px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-[0.2em] bg-orange-600 text-white mb-3 drop-shadow-lg">
-                  {selectedMember.jabatan}
-                </span>
-                <h2 className="text-3xl font-bold text-white tracking-tight drop-shadow-2xl">
-                  {selectedMember.nama}
-                </h2>
-                {selectedMember.nama_divisi && (
-                  <p className="text-white/70 text-sm font-medium mt-1 drop-shadow-md">
-                    {selectedMember.nama_divisi}
-                  </p>
-                )}
-              </div>
             </div>
 
-            <div className="p-6 pt-4">
+            {/* Gradient overlay from bottom */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 via-40% to-transparent pointer-events-none" />
+
+            {/* Content overlay at bottom */}
+            <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5 z-20">
+              {/* Name & Position */}
+              <h2 id="member-name" className="text-2xl sm:text-3xl font-bold text-white mb-1 leading-tight">
+                {selectedMember.nama}
+              </h2>
+              <p className="text-white/70 text-sm sm:text-base font-medium mb-2">
+                {selectedMember.jabatan}
+              </p>
+              {selectedMember.nama_divisi && (
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 text-xs font-medium mb-4">
+                  {selectedMember.nama_divisi}
+                </span>
+              )}
+
+              {/* Quote */}
               {selectedMember.kutipan && selectedMember.kutipan.trim() !== '' && (
-                <div className="max-w-md mb-6">
-                  <p className="text-white/95 text-sm italic leading-relaxed border-l-2 border-orange-500 pl-4">
-                    "{selectedMember.kutipan}"
-                  </p>
+                <div className="mb-4 max-w-md">
+                  <blockquote className="border-l-4 border-orange-500 pl-3 py-1">
+                    <p className="text-white/60 italic text-xs sm:text-sm leading-relaxed">
+                      "{selectedMember.kutipan}"
+                    </p>
+                  </blockquote>
                 </div>
               )}
 
+              {/* Social links as colorful pills */}
               {(selectedMember.instagram || selectedMember.linkedin || selectedMember.github) && (
-                <div className="flex flex-wrap gap-6 pt-6 border-t border-white/10">
+                <div className="flex items-center gap-4">
                   {selectedMember.instagram && (
                     <a
                       href={`https://instagram.com/${selectedMember.instagram}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2.5 text-white/90 hover:text-white transition-all duration-300"
+                      className="text-white/60 hover:text-pink-400 transition-colors duration-300"
                     >
-                      <div className="p-2.5 rounded-full bg-white/10 backdrop-blur-md hover:bg-pink-600 border border-white/5">
-                        <InstagramLogo size={16} weight="fill" />
-                      </div>
-                      <span className="text-xs font-bold tracking-wide">@{selectedMember.instagram}</span>
+                      <InstagramLogo size={24} weight="fill" />
                     </a>
                   )}
+
                   {selectedMember.linkedin && (
                     <a
                       href={selectedMember.linkedin.startsWith('http') ? selectedMember.linkedin : `https://linkedin.com/in/${selectedMember.linkedin}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2.5 text-white/90 hover:text-white transition-all duration-300"
+                      className="text-white/60 hover:text-blue-400 transition-colors duration-300"
                     >
-                      <div className="p-2.5 rounded-full bg-white/10 backdrop-blur-md hover:bg-[#0077b5] border border-white/5">
-                        <LinkedinLogo size={16} weight="fill" />
-                      </div>
-                      <span className="text-xs font-bold tracking-wide">LinkedIn</span>
+                      <LinkedinLogo size={24} weight="fill" />
                     </a>
                   )}
+
                   {selectedMember.github && (
                     <a
                       href={selectedMember.github.startsWith('http') ? selectedMember.github : `https://github.com/${selectedMember.github}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2.5 text-white/90 hover:text-white transition-all duration-300"
+                      className="text-white/60 hover:text-white transition-colors duration-300"
                     >
-                      <div className="p-2.5 rounded-full bg-white/10 backdrop-blur-md hover:bg-white border border-white/5">
-                        <GithubLogo size={16} weight="fill" />
-                      </div>
-                      <span className="text-xs font-bold tracking-wide">GitHub</span>
+                      <GithubLogo size={24} weight="fill" />
                     </a>
                   )}
                 </div>
               )}
-
-              {(!selectedMember.kutipan || selectedMember.kutipan.trim() === '') && !selectedMember.instagram && !selectedMember.linkedin && !selectedMember.github && (
-                <p className="text-muted-foreground text-sm">{selectedMember.nama}</p>
-              )}
             </div>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setSelectedMember(null)}
-              className="absolute top-4 right-4 z-20 rounded-full bg-black/40 backdrop-blur-md text-white/70 hover:text-white hover:bg-orange-500 transition-all border border-white/10"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </Button>
           </div>
         )}
       </Dialog>

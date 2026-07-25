@@ -32,7 +32,7 @@ export function Dialog({ isOpen, onClose, children, title, variant = 'centered' 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.35 }}
             className="absolute inset-0 bg-black/70"
             onClick={onClose}
           />
@@ -41,8 +41,9 @@ export function Dialog({ isOpen, onClose, children, title, variant = 'centered' 
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
+              transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
               className="relative z-10 w-full max-w-4xl mx-4"
+              onClick={onClose}
             >
               {children}
             </motion.div>

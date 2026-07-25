@@ -29,6 +29,7 @@
 
 .text-rotate-element {
   display: inline-block;
+  line-height: 0.9;
 }
 
 .text-rotate-space {
