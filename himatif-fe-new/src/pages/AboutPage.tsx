@@ -320,7 +320,7 @@ export default function AboutPage() {
                           {prog.description}
                         </p>
 
-                        <motion.div
+                        {/* <motion.div
                           className="mt-5 pt-4 border-t border-orange-500/20 group-hover:border-orange-500/40 transition-colors duration-300"
                           initial={{ opacity: 0 }}
                           whileInView={{ opacity: 1 }}
@@ -330,7 +330,7 @@ export default function AboutPage() {
                             <motion.span whileHover={{ x: 4 }}>Pelajari lebih lanjut</motion.span>
                             <motion.span whileHover={{ x: 4 }} className="text-lg">→</motion.span>
                           </div>
-                        </motion.div>
+                        </motion.div> */}
                       </div>
                     </div>
                   </motion.div>
