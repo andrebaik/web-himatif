@@ -6,11 +6,6 @@ export async function getAllUsersApi() {
   return res.data
 }
 
-export async function getUserByIdApi(id: number) {
-  const res = await api.get<ApiResponse<User>>(`/users/${id}`)
-  return res.data
-}
-
 export async function createUserApi(data: Partial<User>) {
   const res = await api.post<ApiResponse<User>>('/users', data)
   return res.data

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { MapPin, Envelope, Phone, InstagramLogo, YoutubeLogo, TiktokLogo } from '@phosphor-icons/react'
+import { MapPin, Envelope, InstagramLogo } from '@phosphor-icons/react'
 
 export default function Footer() {
   return (
@@ -22,22 +22,6 @@ export default function Footer() {
                 className="rounded-full p-2.5 bg-[#1a1a1a] text-muted-foreground hover:text-foreground hover:bg-[#222222] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
               >
                 <InstagramLogo size={18} />
-              </a>
-              <a
-                href="https://youtube.com/@himatifitg"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full p-2.5 bg-[#1a1a1a] text-muted-foreground hover:text-foreground hover:bg-[#222222] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
-              >
-                <YoutubeLogo size={18} />
-              </a>
-              <a
-                href="https://tiktok.com/@himatif_itg"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full p-2.5 bg-[#1a1a1a] text-muted-foreground hover:text-foreground hover:bg-[#222222] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
-              >
-                <TiktokLogo size={18} />
               </a>
             </div>
           </div>
@@ -68,10 +52,6 @@ export default function Footer() {
                   <Envelope size={16} className="shrink-0 text-primary" />
                   himatif@itg.ac.id
                 </li>
-                <li className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Phone size={16} className="shrink-0 text-primary" />
-                  (0262) 123456
-                </li>
               </ul>
             </div>
           </div>
@@ -79,7 +59,7 @@ export default function Footer() {
 
         <div className="mt-12 pt-8 text-center">
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} HIMATIF ITG. All rights reserved.
+            &copy; {new Date().getFullYear()} HIMATIF ITG.
           </p>
         </div>
       </div>

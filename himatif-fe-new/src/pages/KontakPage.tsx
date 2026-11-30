@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MapPin, Envelope, Phone, Clock, PaperPlaneRight, InstagramLogo, YoutubeLogo, Globe } from '@phosphor-icons/react'
+import { MapPin, Envelope, Clock, PaperPlaneRight, InstagramLogo } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -7,7 +7,6 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 const contactInfo = [
   { icon: MapPin, label: 'Alamat', value: 'Jl. Singaperbangsa No.3, Garut, Jawa Barat' },
   { icon: Envelope, label: 'Email', value: 'himatif@itg.ac.id' },
-  { icon: Phone, label: 'Telepon', value: '(0262) 123456' },
   { icon: Clock, label: 'Jam Operasional', value: 'Senin - Jumat, 08:00 - 16:00 WIB' },
 ]
 
@@ -63,22 +62,6 @@ export default function KontakPage() {
                     className="w-12 h-12 rounded-full bg-[#121212] border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/50 transition-all duration-300"
                   >
                     <InstagramLogo size={20} />
-                  </a>
-                  <a
-                    href="https://youtube.com/@himatifitg"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-12 h-12 rounded-full bg-[#121212] border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/50 transition-all duration-300"
-                  >
-                    <YoutubeLogo size={20} />
-                  </a>
-                  <a
-                    href="https://tiktok.com/@himatif_itg"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-12 h-12 rounded-full bg-[#121212] border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/50 transition-all duration-300"
-                  >
-                    <Globe size={20} />
                   </a>
                 </div>
               </div>

@@ -6,11 +6,6 @@ export async function getAllBeritaApi() {
   return res.data
 }
 
-export async function getBeritaByIdApi(id: number) {
-  const res = await api.get<ApiResponse<Berita>>(`/berita/${id}`)
-  return res.data
-}
-
 export async function getBeritaBySlugApi(slug: string) {
   const res = await api.get<ApiResponse<Berita>>(`/berita/slug/${slug}`)
   return res.data
