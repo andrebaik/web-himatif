@@ -1,5 +1,7 @@
 const pool = require('../config/database');
 
+const ALLOWED_FIELDS = new Set(['nama_lengkap', 'nim', 'angkatan', 'kelas', 'email', 'no_whatsapp', 'alasan_bergabung', 'status']);
+
 const Registrasi = {
   async getAll() {
     const [rows] = await pool.query('SELECT * FROM registrasi_anggota ORDER BY created_at DESC');
@@ -20,12 +22,22 @@ const Registrasi = {
     return result.insertId;
   },
 
+  async getByEmail(email) {
+    const [rows] = await pool.query('SELECT * FROM registrasi_anggota WHERE email = ? LIMIT 1', [email]);
+    return rows[0] || null;
+  },
+
+  async getByNim(nim) {
+    const [rows] = await pool.query('SELECT * FROM registrasi_anggota WHERE nim = ? LIMIT 1', [nim]);
+    return rows[0] || null;
+  },
+
   async update(id, data) {
     const fields = [];
     const values = [];
 
     for (const [key, value] of Object.entries(data)) {
-      if (value !== undefined) {
+      if (value !== undefined && ALLOWED_FIELDS.has(key)) {
         fields.push(`${key} = ?`);
         values.push(value);
       }

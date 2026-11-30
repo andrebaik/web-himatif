@@ -2,6 +2,16 @@ const fs = require('fs');
 const path = require('path');
 const Berita = require('../models/berita.model');
 
+function slugify(text) {
+  return String(text)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/[\s_]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 const berita = {
   async getAll(req, res, next) {
     try {
@@ -44,10 +54,21 @@ const berita = {
 
   async create(req, res, next) {
     try {
-      const { slug, title, category, date, author, excerpt, content } = req.body;
+      const { title, category, date, author, excerpt, content } = req.body;
 
       if (!title) {
         return res.status(400).json({ statusCode: 400, message: 'Title is required.' });
+      }
+
+      const slug = (req.body.slug || '').trim() || slugify(title);
+
+      if (!slug) {
+        return res.status(400).json({ statusCode: 400, message: 'Slug is required.' });
+      }
+
+      const existingSlug = await Berita.getBySlug(slug);
+      if (existingSlug) {
+        return res.status(409).json({ statusCode: 409, message: 'Slug already exists.' });
       }
 
       const image = req.file ? `image/berita/${req.file.filename}` : null;
@@ -71,6 +92,13 @@ const berita = {
       }
 
       const updates = { ...req.body };
+
+      if (updates.slug && updates.slug !== existing.slug) {
+        const duplicate = await Berita.getBySlug(updates.slug);
+        if (duplicate) {
+          return res.status(409).json({ statusCode: 409, message: 'Slug already exists.' });
+        }
+      }
 
       if (req.file) {
         if (existing.image) {

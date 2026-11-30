@@ -21,11 +21,17 @@ const auth = {
         return res.status(401).json({ statusCode: 401, message: 'Invalid email or password.' });
       }
 
+      if (!user.is_active) {
+        return res.status(403).json({ statusCode: 403, message: 'Account is deactivated. Contact a super admin.' });
+      }
+
       const token = jwt.sign(
         { id: user.user_id, email: user.email, role: user.role },
         process.env.JWT_SECRET,
         { expiresIn: '6h' }
       );
+
+      await User.updateLastLogin(user.user_id);
 
       const { password: _, ...userData } = user;
 

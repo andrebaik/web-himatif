@@ -19,9 +19,18 @@ const settings = {
     try {
       const { registration_open, registration_close, is_active } = req.body;
 
+      const existing = await Settings.getSettings();
+
+      if (!existing && (!registration_open || !registration_close)) {
+        return res.status(400).json({ statusCode: 400, message: 'registration_open and registration_close are required.' });
+      }
+
       if (registration_open && registration_close) {
         const open = new Date(registration_open);
         const close = new Date(registration_close);
+        if (Number.isNaN(open.getTime()) || Number.isNaN(close.getTime())) {
+          return res.status(400).json({ statusCode: 400, message: 'Invalid date format.' });
+        }
         if (close <= open) {
           return res.status(400).json({ statusCode: 400, message: 'Registration close must be after registration open.' });
         }

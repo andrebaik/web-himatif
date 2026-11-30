@@ -1,5 +1,7 @@
 const pool = require('../config/database');
 
+const ALLOWED_FIELDS = new Set(['email', 'password', 'full_name', 'role', 'is_active']);
+
 const User = {
   async getAll() {
     const [rows] = await pool.query('SELECT * FROM users ORDER BY created_at DESC');
@@ -30,7 +32,7 @@ const User = {
     const values = [];
 
     for (const [key, value] of Object.entries(data)) {
-      if (value !== undefined) {
+      if (value !== undefined && ALLOWED_FIELDS.has(key)) {
         fields.push(`${key} = ?`);
         values.push(value);
       }
@@ -41,6 +43,10 @@ const User = {
     values.push(id);
     const [result] = await pool.query(`UPDATE users SET ${fields.join(', ')} WHERE user_id = ?`, values);
     return result.affectedRows > 0;
+  },
+
+  async updateLastLogin(id) {
+    await pool.query('UPDATE users SET last_login = NOW() WHERE user_id = ?', [id]);
   },
 
   async delete(id) {

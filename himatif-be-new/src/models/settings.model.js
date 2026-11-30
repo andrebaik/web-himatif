@@ -1,5 +1,7 @@
 const pool = require('../config/database');
 
+const ALLOWED_FIELDS = new Set(['registration_open', 'registration_close', 'is_active']);
+
 const Settings = {
   async getSettings() {
     const [rows] = await pool.query('SELECT * FROM registration_settings LIMIT 1');
@@ -14,7 +16,7 @@ const Settings = {
       const values = [];
 
       for (const [key, value] of Object.entries(data)) {
-        if (value !== undefined) {
+        if (value !== undefined && ALLOWED_FIELDS.has(key)) {
           fields.push(`${key} = ?`);
           values.push(value);
         }
@@ -42,8 +44,19 @@ const Settings = {
   async getStatus() {
     const settings = await this.getSettings();
 
-    if (!settings || !settings.is_active) {
-      return { status: 'inactive', message: 'Pendaftaran sedang tidak aktif.' };
+    const meta = {
+      registration_open: settings?.registration_open ?? null,
+      registration_close: settings?.registration_close ?? null,
+      is_active: settings ? Boolean(settings.is_active) : false,
+      server_time: new Date(),
+    };
+
+    if (!settings) {
+      return { status: 'not_configured', message: 'Pendaftaran belum dikonfigurasi.', ...meta };
+    }
+
+    if (!settings.is_active) {
+      return { status: 'inactive', message: 'Pendaftaran sedang tidak aktif.', ...meta };
     }
 
     const now = new Date();
@@ -51,14 +64,14 @@ const Settings = {
     const close = new Date(settings.registration_close);
 
     if (now < open) {
-      return { status: 'not_started', message: 'Pendaftaran belum dibuka.' };
+      return { status: 'not_started', message: 'Pendaftaran belum dibuka.', ...meta };
     }
 
     if (now > close) {
-      return { status: 'closed', message: 'Pendaftaran sudah ditutup.' };
+      return { status: 'closed', message: 'Pendaftaran sudah ditutup.', ...meta };
     }
 
-    return { status: 'open', message: 'Pendaftaran sedang dibuka.' };
+    return { status: 'open', message: 'Pendaftaran sedang dibuka.', ...meta };
   }
 };
 

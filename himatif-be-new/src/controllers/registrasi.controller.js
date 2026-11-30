@@ -39,8 +39,7 @@ const registrasi = {
         return res.status(400).json({ statusCode: 400, message: 'All fields are required.' });
       }
 
-      const existingList = await Registrasi.getAll();
-      const duplicate = existingList.find(r => r.email === email || r.nim === nim);
+      const duplicate = await Registrasi.getByNim(nim) || await Registrasi.getByEmail(email);
       if (duplicate) {
         return res.status(409).json({ statusCode: 409, message: 'Email or NIM already registered.' });
       }

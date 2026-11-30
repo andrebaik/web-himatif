@@ -1,5 +1,7 @@
 const pool = require('../config/database');
 
+const ALLOWED_FIELDS = new Set(['nama', 'nama_panggilan', 'jabatan', 'foto', 'kutipan', 'instagram', 'linkedin', 'github', 'status', 'periode', 'divisi_id']);
+
 const Pengurus = {
   async getAll() {
     const [rows] = await pool.query(
@@ -30,7 +32,7 @@ const Pengurus = {
     const values = [];
 
     for (const [key, value] of Object.entries(data)) {
-      if (value !== undefined) {
+      if (value !== undefined && ALLOWED_FIELDS.has(key)) {
         fields.push(`${key} = ?`);
         values.push(value);
       }

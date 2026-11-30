@@ -1,5 +1,7 @@
 const pool = require('../config/database');
 
+const ALLOWED_FIELDS = new Set(['nama_divisi', 'deskripsi']);
+
 const Divisi = {
   async getAll() {
     const [rows] = await pool.query('SELECT * FROM divisi ORDER BY created_at DESC');
@@ -25,7 +27,7 @@ const Divisi = {
     const values = [];
 
     for (const [key, value] of Object.entries(data)) {
-      if (value !== undefined) {
+      if (value !== undefined && ALLOWED_FIELDS.has(key)) {
         fields.push(`${key} = ?`);
         values.push(value);
       }

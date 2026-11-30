@@ -1,5 +1,7 @@
 const pool = require('../config/database');
 
+const ALLOWED_FIELDS = new Set(['slug', 'title', 'image', 'category', 'date', 'author', 'excerpt', 'content']);
+
 const Berita = {
   async getAll() {
     const [rows] = await pool.query('SELECT * FROM berita ORDER BY created_at DESC');
@@ -30,7 +32,7 @@ const Berita = {
     const values = [];
 
     for (const [key, value] of Object.entries(data)) {
-      if (value !== undefined) {
+      if (value !== undefined && ALLOWED_FIELDS.has(key)) {
         fields.push(`${key} = ?`);
         values.push(value);
       }

@@ -14,7 +14,11 @@ function uploadTo(folderName) {
       cb(null, uploadPath);
     },
     filename: (req, file, cb) => {
-      cb(null, `${Date.now()}-${file.originalname}`);
+      const safeName = file.originalname
+        .replace(/[^a-zA-Z0-9._-]/g, '_')
+        .replace(/\.{2,}/g, '.');
+
+      cb(null, `${Date.now()}-${safeName}`);
     }
   });
 

@@ -13,8 +13,8 @@ router.use('/auth', authRoutes);
 router.use('/users', verifyToken, usersRoutes);
 router.use('/berita', beritaRoutes);
 router.use('/pengurus', pengurusRoutes);
-router.use('/divisi', verifyToken, divisiRoutes);
-router.use('/registrasi', verifyToken, registrasiRoutes);
+router.use('/divisi', divisiRoutes);
+router.use('/registrasi', registrasiRoutes);
 router.use('/registration-settings', settingsRoutes);
 
 module.exports = router;
