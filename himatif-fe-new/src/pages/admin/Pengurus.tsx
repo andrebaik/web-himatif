@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { Dialog } from '@/components/ui/dialog'
+import FlipCard from '@/components/reactbits/FlipCard'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { getAllPengurusApi, createPengurusApi, updatePengurusApi, deletePengurusApi } from '@/api/pengurus.api'
@@ -33,8 +34,12 @@ export default function AdminPengurus() {
   const [deleteTarget, setDeleteTarget] = useState<Pengurus | null>(null)
   const [form, setForm] = useState(initialForm)
   const [photoFile, setPhotoFile] = useState<File | null>(null)
+  const [backPhotoFile, setBackPhotoFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
-  const fileRef = useRef<HTMLInputElement>(null)
+  const [backPreview, setBackPreview] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const frontRef = useRef<HTMLInputElement>(null)
+  const backRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     Promise.all([loadPengurus(), loadDivisi()])
@@ -58,7 +63,10 @@ export default function AdminPengurus() {
     setEditing(null)
     setForm(initialForm)
     setPhotoFile(null)
+    setBackPhotoFile(null)
     setPreview(null)
+    setBackPreview(null)
+    setError('')
     setModalOpen(true)
   }
 
@@ -70,19 +78,45 @@ export default function AdminPengurus() {
       status: p.status, periode: p.periode, divisi_id: p.divisi_id?.toString() || '',
     })
     setPreview(assetUrl(p.foto))
+    setBackPreview(assetUrl(p.foto_belakang))
     setPhotoFile(null)
+    setBackPhotoFile(null)
+    setError('')
     setModalOpen(true)
   }
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const pickFile = (e: React.ChangeEvent<HTMLInputElement>, side: 'front' | 'back') => {
     const file = e.target.files?.[0]
-    if (file) {
+    if (!file) return
+    const url = URL.createObjectURL(file)
+    if (side === 'front') {
       setPhotoFile(file)
-      setPreview(URL.createObjectURL(file))
+      setPreview(url)
+    } else {
+      setBackPhotoFile(file)
+      setBackPreview(url)
     }
+    setError('')
   }
 
   const handleSave = async () => {
+    if (!form.nama.trim() || !form.jabatan.trim() || !form.periode.trim()) {
+      setError('Nama, jabatan, dan periode wajib diisi.')
+      return
+    }
+    if (!preview && !backPreview && !photoFile && !backPhotoFile) {
+      setError('Unggah foto depan dan foto belakang.')
+      return
+    }
+    if (!photoFile && !preview) {
+      setError('Foto depan wajib diunggah.')
+      return
+    }
+    if (!backPhotoFile && !backPreview) {
+      setError('Foto belakang wajib diunggah. Kartu pengurus memakai dua foto.')
+      return
+    }
+
     const fd = new FormData()
     fd.append('nama', form.nama)
     if (form.nama_panggilan) fd.append('nama_panggilan', form.nama_panggilan)
@@ -96,14 +130,19 @@ export default function AdminPengurus() {
     if (form.divisi_id) fd.append('divisi_id', form.divisi_id)
 
     if (photoFile) fd.append('foto', photoFile)
+    if (backPhotoFile) fd.append('foto_belakang', backPhotoFile)
 
-    if (editing) {
-      await updatePengurusApi(editing.id, fd)
-    } else {
-      await createPengurusApi(fd)
+    try {
+      if (editing) {
+        await updatePengurusApi(editing.id, fd)
+      } else {
+        await createPengurusApi(fd)
+      }
+      setModalOpen(false)
+      loadPengurus()
+    } catch {
+      setError('Gagal menyimpan. Coba lagi.')
     }
-    setModalOpen(false)
-    loadPengurus()
   }
 
   const handleDelete = async () => {
@@ -236,16 +275,44 @@ export default function AdminPengurus() {
 
       <Dialog isOpen={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Pengurus' : 'Tambah Pengurus'} variant="slide-right">
         <div className="space-y-5 p-1">
-          {preview && (
-            <div className="flex justify-center">
-              <div className="w-20 h-20 rounded-full overflow-hidden ring-2 ring-[#222222]">
-                <img src={preview} alt="Preview" className="w-full h-full object-cover" />
-              </div>
+          {(preview || backPreview) && (
+            <div className="flex flex-col items-center gap-2">
+              <FlipCard
+                width={140}
+                height={186}
+                radius={16}
+                background="#121212"
+                color="#f5f5f5"
+                ariaLabel="Pratinjau kartu pengurus"
+                front={
+                  preview ? (
+                    <img src={preview} alt="Foto depan" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-xs text-[#a3a3a3]">Foto depan</div>
+                  )
+                }
+                back={
+                  backPreview ? (
+                    <img src={backPreview} alt="Foto belakang" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-xs text-[#a3a3a3]">Foto belakang</div>
+                  )
+                }
+              />
+              <p className="text-[11px] text-[#a3a3a3]">Klik / geser untuk melihat sisi belakang</p>
             </div>
           )}
-          <div className="space-y-2">
-            <Label className="text-sm text-[#a3a3a3]">Foto</Label>
-            <Input type="file" accept="image/*" ref={fileRef} onChange={handlePhotoChange} className="bg-[#1a1a1a] border-[#222222]/50 rounded-xl file:text-[#a3a3a3]" />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label className="text-sm text-[#a3a3a3]">Foto Depan</Label>
+              <Input type="file" accept="image/*" ref={frontRef} onChange={(e) => pickFile(e, 'front')} className="bg-[#1a1a1a] border-[#222222]/50 rounded-xl file:text-[#a3a3a3]" />
+              <p className="text-[11px] text-[#a3a3a3]">Tampil saat kartu tertutup.</p>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-sm text-[#a3a3a3]">Foto Belakang</Label>
+              <Input type="file" accept="image/*" ref={backRef} onChange={(e) => pickFile(e, 'back')} className="bg-[#1a1a1a] border-[#222222]/50 rounded-xl file:text-[#a3a3a3]" />
+              <p className="text-[11px] text-[#a3a3a3]">Tampil saat kartu dibalik.</p>
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
@@ -301,6 +368,7 @@ export default function AdminPengurus() {
               <Input value={form.github} onChange={(e) => setForm({ ...form, github: e.target.value })} placeholder="https://github.com/username" className="bg-[#1a1a1a] border-[#222222]/50 rounded-xl" />
             </div>
           </div>
+          {error && <p className="text-sm text-red-400">{error}</p>}
           <div className="pt-2">
             <Button onClick={handleSave} className="w-full rounded-full h-11">{editing ? 'Simpan' : 'Tambah'}</Button>
           </div>

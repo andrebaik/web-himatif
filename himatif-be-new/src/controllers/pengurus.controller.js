@@ -2,6 +2,12 @@ const fs = require('fs');
 const path = require('path');
 const Pengurus = require('../models/pengurus.model');
 
+const removeFile = (relativePath) => {
+  if (!relativePath) return;
+  const filePath = path.join(__dirname, '../../public', relativePath);
+  if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+};
+
 const pengurus = {
   async getAll(req, res, next) {
     try {
@@ -35,9 +41,11 @@ const pengurus = {
         return res.status(400).json({ statusCode: 400, message: 'Nama is required.' });
       }
 
-      const foto = req.file ? `image/pengurus/${req.file.filename}` : null;
+      const files = req.files || {};
+      const foto = files.foto?.[0] ? `image/pengurus/${files.foto[0].filename}` : null;
+      const foto_belakang = files.foto_belakang?.[0] ? `image/pengurus/${files.foto_belakang[0].filename}` : null;
 
-      const id = await Pengurus.create({ nama, nama_panggilan, jabatan, foto, kutipan, instagram, linkedin, github, status, periode, divisi_id });
+      const id = await Pengurus.create({ nama, nama_panggilan, jabatan, foto, foto_belakang, kutipan, instagram, linkedin, github, status, periode, divisi_id });
       const data = await Pengurus.getById(id);
 
       return res.status(201).json({ statusCode: 201, message: 'Pengurus created successfully.', data });
@@ -56,15 +64,13 @@ const pengurus = {
       }
 
       const updates = { ...req.body };
+      const files = req.files || {};
 
-      if (req.file) {
-        if (existing.foto) {
-          const oldPath = path.join(__dirname, '../../public', existing.foto);
-          if (fs.existsSync(oldPath)) {
-            fs.unlinkSync(oldPath);
-          }
-        }
-        updates.foto = `image/pengurus/${req.file.filename}`;
+      for (const field of ['foto', 'foto_belakang']) {
+        const file = files[field]?.[0];
+        if (!file) continue;
+        removeFile(existing[field]);
+        updates[field] = `image/pengurus/${file.filename}`;
       }
 
       const updated = await Pengurus.update(id, updates);
@@ -88,12 +94,8 @@ const pengurus = {
         return res.status(404).json({ statusCode: 404, message: 'Pengurus not found.' });
       }
 
-      if (existing.foto) {
-        const filePath = path.join(__dirname, '../../public', existing.foto);
-        if (fs.existsSync(filePath)) {
-          fs.unlinkSync(filePath);
-        }
-      }
+      removeFile(existing.foto);
+      removeFile(existing.foto_belakang);
 
       await Pengurus.delete(id);
       return res.status(200).json({ statusCode: 200, message: 'Pengurus deleted successfully.' });

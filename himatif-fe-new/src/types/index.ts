@@ -36,6 +36,7 @@ export interface Pengurus {
   nama_panggilan?: string
   jabatan: string
   foto?: string
+  foto_belakang?: string
   kutipan?: string
   instagram?: string
   linkedin?: string

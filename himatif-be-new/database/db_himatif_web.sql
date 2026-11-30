@@ -63,6 +63,7 @@ CREATE TABLE `pengurus` (
   `nama_panggilan` varchar(100) DEFAULT NULL,
   `jabatan` varchar(100) NOT NULL,
   `foto` text DEFAULT NULL,
+  `foto_belakang` text DEFAULT NULL,
   `kutipan` text DEFAULT NULL,
   `instagram` varchar(255) DEFAULT NULL,
   `linkedin` varchar(255) DEFAULT NULL,

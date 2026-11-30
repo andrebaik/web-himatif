@@ -1,6 +1,6 @@
 const pool = require('../config/database');
 
-const ALLOWED_FIELDS = new Set(['nama', 'nama_panggilan', 'jabatan', 'foto', 'kutipan', 'instagram', 'linkedin', 'github', 'status', 'periode', 'divisi_id']);
+const ALLOWED_FIELDS = new Set(['nama', 'nama_panggilan', 'jabatan', 'foto', 'foto_belakang', 'kutipan', 'instagram', 'linkedin', 'github', 'status', 'periode', 'divisi_id']);
 
 const Pengurus = {
   async getAll() {
@@ -19,10 +19,10 @@ const Pengurus = {
   },
 
   async create(data) {
-    const { nama, nama_panggilan, jabatan, foto, kutipan, instagram, linkedin, github, status, periode, divisi_id } = data;
+    const { nama, nama_panggilan, jabatan, foto, foto_belakang, kutipan, instagram, linkedin, github, status, periode, divisi_id } = data;
     const [result] = await pool.query(
-      'INSERT INTO pengurus (nama, nama_panggilan, jabatan, foto, kutipan, instagram, linkedin, github, status, periode, divisi_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [nama, nama_panggilan, jabatan, foto, kutipan, instagram, linkedin, github, status || 'aktif', periode, divisi_id]
+      'INSERT INTO pengurus (nama, nama_panggilan, jabatan, foto, foto_belakang, kutipan, instagram, linkedin, github, status, periode, divisi_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [nama, nama_panggilan, jabatan, foto, foto_belakang, kutipan, instagram, linkedin, github, status || 'aktif', periode, divisi_id]
     );
     return result.insertId;
   },
