@@ -1,0 +1,156 @@
+# Panduan Deployment — HIMATIF ITG
+
+Panduan ini untuk deploy website HIMATIF ITG di server kampus. Branch yang dipakai: **`production`**.
+
+## Arsitektur
+
+```
+Browser ──> Nginx ──> Frontend (React SPA, file statis dari dist/)
+                  └──> Backend API (Node.js/Express, port 4000)
+                              ├──> MariaDB/MySQL
+                              └──> public/image/ (file upload)
+```
+
+## Prasyarat
+
+- Node.js 20+ dan npm
+- MariaDB 10.4+ atau MySQL 8+
+- Nginx (atau web server lain)
+- Git
+
+## 1. Ambil kode
+
+```bash
+git clone -b production https://github.com/andrebaik/web-himatif.git
+cd web-himatif
+```
+
+## 2. Setup Database
+
+```bash
+mysql -u root -p -e "CREATE DATABASE db_himatif_web CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+mysql -u root -p db_himatif_web < himatif-be-new/database/db_himatif_web.sql
+```
+
+Dump hanya berisi struktur tabel, **belum ada akun admin**. Buat akun `super_admin` pertama:
+
+```bash
+cd himatif-be-new
+node -e "require('bcrypt').hash('GANTI_PASSWORD_INI', 10).then(h => console.log(h))"
+```
+
+Lalu masukkan hash yang muncul ke database:
+
+```sql
+INSERT INTO users (email, password, full_name, role, is_active)
+VALUES ('admin@himatif.itg.ac.id', '<hash-dari-perintah-di-atas>', 'Super Admin', 'super_admin', 1);
+```
+
+## 3. Setup Backend
+
+```bash
+cd himatif-be-new
+npm ci --omit=dev
+cp .env.example .env
+nano .env
+```
+
+Isi `.env`:
+
+| Variabel | Keterangan |
+|---|---|
+| `PORT` | Port backend, default `4000` |
+| `DB_HOST` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | Kredensial database |
+| `JWT_SECRET` | **Wajib diganti** dengan string acak panjang (mis. `openssl rand -hex 32`) |
+| `NODE_ENV` | `production` |
+| `CORS_ORIGIN` | Domain frontend, mis. `https://himatif.itg.ac.id` (pisahkan koma bila lebih dari satu) |
+
+Jalankan dengan PM2 agar otomatis restart:
+
+```bash
+npm install -g pm2
+pm2 start src/server.js --name himatif-api
+pm2 save
+pm2 startup
+```
+
+Pastikan folder upload bisa ditulis:
+
+```bash
+mkdir -p public/image
+chmod -R 775 public/image
+```
+
+## 4. Build Frontend
+
+```bash
+cd ../himatif-fe-new
+npm ci
+cp .env.example .env
+nano .env   # isi VITE_API_URL sesuai domain API, mis. https://api.himatif.itg.ac.id
+npm run build
+```
+
+Hasil build ada di `himatif-fe-new/dist/`.
+
+> `VITE_API_URL` ditanam **saat build**. Kalau domain API berubah, build ulang.
+
+## 5. Konfigurasi Nginx
+
+Contoh: frontend di `himatif.itg.ac.id`, API di `api.himatif.itg.ac.id`.
+
+```nginx
+# Frontend (SPA)
+server {
+    listen 80;
+    server_name himatif.itg.ac.id;
+
+    root /var/www/web-himatif/himatif-fe-new/dist;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+# Backend API
+server {
+    listen 80;
+    server_name api.himatif.itg.ac.id;
+
+    client_max_body_size 10M;
+
+    location / {
+        proxy_pass http://127.0.0.1:4000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+Tambahkan HTTPS (Certbot):
+
+```bash
+certbot --nginx -d himatif.itg.ac.id -d api.himatif.itg.ac.id
+```
+
+## 6. Checklist Produksi
+
+- [ ] `NODE_ENV=production` di `.env` backend
+- [ ] `JWT_SECRET` diganti (bukan default)
+- [ ] `CORS_ORIGIN` berisi domain frontend yang benar
+- [ ] `VITE_API_URL` mengarah ke domain API dan frontend sudah di-build ulang
+- [ ] Akun `super_admin` pertama sudah dibuat
+- [ ] Folder `himatif-be-new/public/image/` writable dan rutin di-backup
+- [ ] Database rutin di-backup (`mysqldump`)
+- [ ] HTTPS aktif
+- [ ] `PUT /registration-settings` hanya bisa diakses `super_admin`/`admin`
+
+## Catatan
+
+- Gambar upload (berita & pengurus) tersimpan sebagai file di `himatif-be-new/public/image/` dan disajikan lewat `/image/...` di backend.
+- Token JWT berlaku 6 jam; user harus login ulang setelahnya.
+- Backend memakai zona waktu `+07:00` (WIB) untuk koneksi database.
