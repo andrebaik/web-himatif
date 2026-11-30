@@ -3,7 +3,6 @@ import { InstagramLogo, LinkedinLogo, GithubLogo } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 import { Dialog } from '@/components/ui/dialog'
 import PengurusCard from '@/components/common/PengurusCard'
-import PhotoCollage from '@/components/common/PhotoCollage'
 import { getAllPengurusApi } from '@/api/pengurus.api'
 import type { Pengurus } from '@/types'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -100,10 +99,6 @@ export default function PengurusPage() {
     'Divisi Dana & Usaha',
   ]
 
-  const photoUrls = pengurus
-    .map((p) => assetUrl(p.foto))
-    .filter((url): url is string => Boolean(url))
-
   const sortedDivisi = Object.entries(groupedPengurus).sort(([a], [b]) => {
     const ai = divisiOrder.indexOf(a)
     const bi = divisiOrder.indexOf(b)
@@ -115,8 +110,25 @@ export default function PengurusPage() {
 
   return (
     <>
-      <section className="relative pt-32 pb-16 md:pt-44 md:pb-20 overflow-hidden">
-        <PhotoCollage photos={photoUrls} />
+      <section className="relative overflow-hidden pt-36 pb-24 md:pt-48 md:pb-28">
+        <img
+          src="/images/pengurus-hero.webp"
+          srcSet="/images/pengurus-hero-800.webp 800w, /images/pengurus-hero-1280.webp 1280w, /images/pengurus-hero.webp 1831w"
+          sizes="100vw"
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-background/85 via-background/65 to-background/40"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background"
+        />
         <div className="relative mx-auto max-w-7xl px-4">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}

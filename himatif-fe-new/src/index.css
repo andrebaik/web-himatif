@@ -44,40 +44,6 @@ body::-webkit-scrollbar {
   width: 0;
 }
 
-/* Marquee kolase foto: baris atas jalan ke kanan, baris bawah ke kiri.
-   Loop mulus karena tiap baris berisi foto yang diduplikasi, jadi geser
-   50% = tepat satu set. Berhenti saat hero di-hover (kontrol pause), dan
-   mati total untuk pengguna prefers-reduced-motion. */
-@keyframes marquee-left {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-@keyframes marquee-right {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
-}
-
-.animate-marquee-left {
-  animation: marquee-left 70s linear infinite;
-}
-
-.animate-marquee-right {
-  animation: marquee-right 70s linear infinite;
-}
-
-section:hover .animate-marquee-left,
-section:hover .animate-marquee-right {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee-left,
-  .animate-marquee-right {
-    animation: none;
-  }
-}
-
 ::selection {
   background: rgba(249, 115, 22, 0.2);
   color: #fafafa;
