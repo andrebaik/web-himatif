@@ -113,7 +113,7 @@ export default function PengurusPage() {
       <section className="relative overflow-hidden pt-36 pb-24 md:pt-48 md:pb-28">
         <img
           src="/images/pengurus-hero.webp"
-          srcSet="/images/pengurus-hero-800.webp 800w, /images/pengurus-hero-1280.webp 1280w, /images/pengurus-hero.webp 1831w"
+          srcSet="/images/pengurus-hero-800.webp 800w, /images/pengurus-hero-1280.webp 1280w, /images/pengurus-hero.webp 1920w"
           sizes="100vw"
           alt=""
           aria-hidden="true"
