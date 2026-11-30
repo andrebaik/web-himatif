@@ -11,9 +11,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import NewsCard from "@/components/common/NewsCard";
 import RotatingText from "@/components/common/RotatingText";
-import MagicRings from "@/components/common/MagicRings";
 import DeveloperSection from "@/components/common/DeveloperSection";
-import { GlareHover } from "@/components/ui/glare-hover";
 import { getAllBeritaApi } from "@/api/berita.api";
 import type { Berita } from "@/types";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -33,22 +31,6 @@ export default function HomePage() {
   return (
     <>
       <section className="relative min-h-[85dvh] flex items-center bg-gradient-to-b from-[#121212] to-[#0c0c0c]">
-        <div className="absolute inset-0 overflow-visible pointer-events-none hidden lg:block">
-          <MagicRings
-            color="#F97316"
-            colorTwo="#EA580C"
-            ringCount={5}
-            speed={0.8}
-            attenuation={8}
-            lineThickness={1.5}
-            baseRadius={0.25}
-            radiusStep={0.08}
-            opacity={0.6}
-            blur={2}
-            rotation={-30}
-            centerOffsetX={0.29}
-          />
-        </div>
         <div className="mx-auto max-w-7xl px-4 w-full">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <motion.div
@@ -84,13 +66,13 @@ export default function HomePage() {
                 Mahasiswa Informatika
               </h1>
               <p className="text-lg text-muted-foreground max-w-[50ch] leading-relaxed mb-8">
-                Bersama HIMATIF, wujudkan potensi terbaikmu sebagai mahasiswa
+                Bersama HIMATIF, wujudkan potensi terbaikmu sebagai Mahasiswa
                 Informatika yang kreatif, inovatif, dan berkarakter.
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link to="/about">
                   <Button size="lg">
-                    Pelajari Lebih Lanjut
+                    Tentang HIMATIF
                     <ArrowRight size={18} />
                   </Button>
                 </Link>
@@ -102,18 +84,11 @@ export default function HomePage() {
               </div>
             </motion.div>
             <div className="hidden lg:flex items-center justify-center relative w-120">
-              <GlareHover
-                className="rounded-full relative z-10"
-                color="#ffffff"
-                opacity={0.3}
-                duration={1500}
-              >
-                <img
-                  src="/logo-himatif.png"
-                  alt="HIMATIF"
-                  className="w-120 h-auto"
-                />
-              </GlareHover>
+              <img
+                src="/logo-himatif.png"
+                alt="HIMATIF"
+                className="w-120 h-auto"
+              />
             </div>
           </div>
         </div>

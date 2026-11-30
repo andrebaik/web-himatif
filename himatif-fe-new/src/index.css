@@ -8,7 +8,7 @@
   --color-secondary: #1a1a1a;
   --color-secondary-foreground: #fafafa;
   --color-muted: #1a1a1a;
-  --color-muted-foreground: #a3a3a3;
+  --color-muted-foreground: #d6d6d6;
   --color-accent: #222222;
   --color-accent-foreground: #fafafa;
   --color-border: #222222;
@@ -17,8 +17,16 @@
   --color-destructive: #7f1d1d;
   --color-destructive-foreground: #fca5a5;
   --radius: 0.75rem;
-  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Lato", "Work Sans", ui-sans-serif, sans-serif;
+  --font-ui: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Prompt", ui-sans-serif, system-ui, sans-serif;
+
+  /* Teks isi (bukan heading) dibuat lebih besar */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
 }
 
 body {
@@ -28,6 +36,22 @@ body {
   color: var(--color-foreground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+
+button,
+input,
+select,
+textarea,
+.sm-toggle,
+.sm-header-join {
+  font-family: var(--font-ui);
 }
 
 /* Scrollbar bawaan disembunyikan di seluruh halaman sesuai permintaan.
