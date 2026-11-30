@@ -77,5 +77,16 @@ src/
 | POST/PUT/DELETE | `/divisi[/:id]` | ✅ | CRUD divisi |
 | GET/POST | `/registrasi` | - / ✅ | Lihat & daftar |
 | GET/PUT | `/registration-settings` | ✅ | Setting pendaftaran |
+| GET | `/produk-hukum` | - | Dokumen yang sudah terbit |
+| GET | `/produk-hukum/admin` | ✅ | Semua dokumen |
+| POST | `/produk-hukum[/:id]` | ✅ admin/informasi | Unggah/ubah (PDF) |
+| PATCH | `/produk-hukum/:id/publish` | ✅ admin/informasi | Terbitkan/draf |
+| DELETE | `/produk-hukum/:id` | ✅ admin/informasi | Hapus dokumen |
+| GET | `/aspirasi` | - | Aspirasi yang tayang |
+| POST | `/aspirasi` | - | Kirim aspirasi (limit 5/10 menit) |
+| GET | `/aspirasi/admin` | ✅ | Semua aspirasi |
+| PATCH | `/aspirasi/:id/status` | ✅ admin/informasi | Terbitkan/sembunyikan |
+| PATCH | `/aspirasi/:id/reply` | ✅ admin/informasi | Simpan tanggapan |
+| DELETE | `/aspirasi/:id` | ✅ admin/informasi | Hapus aspirasi |
 
 ✅ = butuh header `Authorization: Bearer <token>`

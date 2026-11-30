@@ -8,7 +8,8 @@ Panduan ini untuk deploy website HIMATIF ITG di server kampus. Branch yang dipak
 Browser ──> Nginx ──> Frontend (React SPA, file statis dari dist/)
                   └──> Backend API (Node.js/Express, port 4000)
                               ├──> MariaDB/MySQL
-                              └──> public/image/ (file upload)
+                              ├──> public/image/   (foto berita & pengurus)
+                              └──> public/dokumen/ (PDF produk hukum)
 ```
 
 ## Prasyarat
@@ -69,6 +70,14 @@ Folder `himatif-be-new/public/image/` **tidak ikut git** (di-ignore). Salin manu
 ```bash
 # dari komputer lokal, setelah folder tujuan ada di server
 rsync -avz himatif-be-new/public/image/ user@server:/var/www/web-himatif/himatif-be-new/public/image/
+```
+
+### File dokumen produk hukum
+
+Folder `himatif-be-new/public/dokumen/` juga **tidak ikut git**. Salin manual:
+
+```bash
+rsync -avz himatif-be-new/public/dokumen/ user@server:/var/www/web-himatif/himatif-be-new/public/dokumen/
 ```
 
 Atau zip folder tersebut lalu `scp` ke server.
@@ -177,6 +186,7 @@ certbot --nginx -d himatif.itg.ac.id -d api.himatif.itg.ac.id
 - [ ] Akun `super_admin` pertama sudah dibuat
 - [ ] Data lama dimigrasi bila diperlukan (lihat bagian 2b)
 - [ ] Folder `himatif-be-new/public/image/` writable dan rutin di-backup
+- [ ] Folder `himatif-be-new/public/dokumen/` writable dan rutin di-backup
 - [ ] Database rutin di-backup (`mysqldump`)
 - [ ] HTTPS aktif
 - [ ] `PUT /registration-settings` hanya bisa diakses `super_admin`/`admin`
@@ -184,5 +194,7 @@ certbot --nginx -d himatif.itg.ac.id -d api.himatif.itg.ac.id
 ## Catatan
 
 - Gambar upload (berita & pengurus) tersimpan sebagai file di `himatif-be-new/public/image/` dan disajikan lewat `/image/...` di backend.
+- Dokumen produk hukum (PDF) tersimpan di `himatif-be-new/public/dokumen/produk-hukum/` dan disajikan lewat `/dokumen/...` di backend.
+- Rate limit aspirasi disimpan di memori proses; batas 5 kiriman / 10 menit per IP akan reset saat backend di-restart.
 - Token JWT berlaku 6 jam; user harus login ulang setelahnya.
 - Backend memakai zona waktu `+07:00` (WIB) untuk koneksi database.

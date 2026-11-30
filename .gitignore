@@ -49,11 +49,27 @@ himatif-be-new/*.local
 himatif-be-new/uploads/
 himatif-be-new/public/uploads/
 himatif-be-new/public/image/**/*
+himatif-be-new/public/dokumen/**/*
 
 # Frontend (Vite + React)
 himatif-fe-new/node_modules/
 himatif-fe-new/dist/
 himatif-fe-new/*.local
+
+# AI agent / asisten coding (jangan ikut di-push)
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.cursorrules
+.windsurfrules
+.clinerules
+.aider*
+.opencode/
+.claude/
+.cursor/
+.continue/
+.agent/
+.agents/
 
 # Misc
 *.pem

@@ -39,8 +39,10 @@
 |---|---|
 | Landing Page | Animasi interaktif dengan GSAP & Framer Motion |
 | Berita & Artikel | Rich text editor dengan Tiptap |
-| Manajemen Pengurus | Timeline sejarah kepemimpinan |
-| Registrasi Anggota | Pendaftaran online dengan validasi |
+| Manajemen Pengurus | Timeline kepemimpinan dengan kartu flip dua foto |
+| Registrasi Anggota | Pendaftaran online dengan hitung mundur jadwal buka/tutup |
+| Produk Hukum | Unggah dokumen PDF AD/ART, atur terbit/draf |
+| Aspirasi | Dinding aspirasi publik dengan moderasi dan tanggapan |
 | Admin Dashboard | CRUD untuk semua entitas |
 | Auth & RBAC | JWT authentication + multi-level role |
 | File Upload | Gambar berita & foto pengurus dengan Multer |
@@ -96,11 +98,14 @@ web-himatif/
 │   │   │   ├── berita.controller.js
 │   │   │   ├── divisi.controller.js
 │   │   │   ├── pengurus.controller.js
+│   │   │   ├── produkHukum.controller.js
+│   │   │   ├── aspirasi.controller.js
 │   │   │   ├── registrasi.controller.js
 │   │   │   ├── settings.controller.js
 │   │   │   └── users.controller.js
 │   │   ├── middleware/
 │   │   │   ├── auth.js            # JWT verify + role authorize
+│   │   │   ├── rateLimit.js       # Rate limit kiriman aspirasi
 │   │   │   ├── errorHandler.js    # Global error handler
 │   │   │   └── logger.js          # Request logger
 │   │   ├── models/                # Database queries
@@ -108,6 +113,8 @@ web-himatif/
 │   │   │   ├── berita.model.js
 │   │   │   ├── divisi.model.js
 │   │   │   ├── pengurus.model.js
+│   │   │   ├── produkHukum.model.js
+│   │   │   ├── aspirasi.model.js
 │   │   │   ├── registrasi.model.js
 │   │   │   └── settings.model.js
 │   │   ├── routes/                # API route definitions
@@ -116,12 +123,15 @@ web-himatif/
 │   │   │   ├── berita.routes.js
 │   │   │   ├── divisi.routes.js
 │   │   │   ├── pengurus.routes.js
+│   │   │   ├── produkHukum.routes.js
+│   │   │   ├── aspirasi.routes.js
 │   │   │   ├── registrasi.routes.js
 │   │   │   ├── settings.routes.js
 │   │   │   └── users.routes.js
 │   │   ├── app.js                 # Express app setup
 │   │   └── server.js              # Entry point
 │   ├── public/image/              # Uploaded images
+│   ├── public/dokumen/            # Uploaded PDF produk hukum
 │   └── package.json
 │
 ├── himatif-fe-new/                # Frontend SPA
@@ -131,16 +141,19 @@ web-himatif/
 │   │   │   ├── berita.api.ts
 │   │   │   ├── divisi.api.ts
 │   │   │   ├── pengurus.api.ts
+│   │   │   ├── produkHukum.api.ts
+│   │   │   ├── aspirasi.api.ts
 │   │   │   ├── registrasi.api.ts
 │   │   │   ├── settings.api.ts
 │   │   │   └── users.api.ts
 │   │   ├── components/
 │   │   │   ├── common/            # Reusable components
 │   │   │   ├── layout/            # Navbar, Footer, Admin layouts
+│   │   │   ├── reactbits/         # FlipCard & Counter
 │   │   │   └── ui/                # shadcn/ui components
 │   │   ├── context/
 │   │   │   └── AuthContext.tsx     # Auth state management
-│   │   ├── hooks/                  # Custom hooks
+│   │   ├── hooks/                  # Custom hooks (useCountdown, dll)
 │   │   ├── lib/
 │   │   │   ├── axios.ts            # Axios instance + interceptor
 │   │   │   └── utils.ts            # Tailwind merge utility
@@ -222,6 +235,18 @@ Server akan berjalan di `http://localhost:5173`.
 | GET | /pengurus | Public | List pengurus |
 | GET | /pengurus/:id | Public | Detail pengurus |
 | GET | /divisi | Public | List divisi |
+| GET | /produk-hukum | Public | Dokumen produk hukum terbit |
+| GET | /produk-hukum/admin | Admin | Semua dokumen produk hukum |
+| POST | /produk-hukum | Admin | Unggah dokumen PDF |
+| POST | /produk-hukum/:id | Admin | Ubah dokumen |
+| PATCH | /produk-hukum/:id/publish | Admin | Terbitkan / jadikan draf |
+| DELETE | /produk-hukum/:id | Admin | Hapus dokumen |
+| GET | /aspirasi | Public | Aspirasi yang tayang |
+| POST | /aspirasi | Public | Kirim aspirasi (maks 5 / 10 menit) |
+| GET | /aspirasi/admin | Admin | Semua aspirasi |
+| PATCH | /aspirasi/:id/status | Admin | Terbitkan / sembunyikan |
+| PATCH | /aspirasi/:id/reply | Admin | Simpan tanggapan |
+| DELETE | /aspirasi/:id | Admin | Hapus aspirasi |
 | GET | /users | Authenticated | List users |
 | GET | /registrasi | Authenticated | List registrasi |
 
@@ -270,6 +295,7 @@ VITE_API_URL=http://localhost:4000
 | /kontak | Kontak |
 | /join | Pendaftaran |
 | /produk-hukum | AD/ART |
+| /aspirasi | Aspirasi |
 | /login | Login Admin |
 
 ### Admin Routes (Protected)
@@ -281,6 +307,8 @@ VITE_API_URL=http://localhost:4000
 | /admin/pengurus | Pengurus |
 | /admin/berita | Berita |
 | /admin/registrasi | Registrasi |
+| /admin/produk-hukum | Produk Hukum |
+| /admin/aspirasi | Aspirasi |
 | /admin/pengaturan | Pengaturan |
 | /admin/profil | Profil |
 
