@@ -17,6 +17,7 @@ import Users from '@/pages/admin/Users'
 import AdminPengurus from '@/pages/admin/Pengurus'
 import AdminBerita from '@/pages/admin/Berita'
 import AdminRegistrasi from '@/pages/admin/Registrasi'
+import AdminProdukHukum from '@/pages/admin/ProdukHukum'
 import Pengaturan from '@/pages/admin/Pengaturan'
 import AdminProfile from '@/pages/admin/Profile'
 
@@ -44,6 +45,7 @@ function App() {
             <Route path="pengurus" element={<AdminPengurus />} />
             <Route path="berita" element={<AdminBerita />} />
             <Route path="registrasi" element={<AdminRegistrasi />} />
+            <Route path="produk-hukum" element={<AdminProdukHukum />} />
             <Route path="pengaturan" element={<Pengaturan />} />
             <Route path="profil" element={<AdminProfile />} />
           </Route>

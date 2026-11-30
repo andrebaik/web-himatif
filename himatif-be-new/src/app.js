@@ -18,6 +18,7 @@ app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use('/image', express.static(path.join(__dirname, '../public/image')));
+app.use('/dokumen', express.static(path.join(__dirname, '../public/dokumen')));
 app.use(logger);
 
 app.use(routes);

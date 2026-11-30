@@ -94,6 +94,20 @@ CREATE TABLE `registrasi_anggota` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
+-- Table structure for table `produk_hukum`
+--
+
+CREATE TABLE `produk_hukum` (
+  `id` int(11) NOT NULL,
+  `judul` varchar(255) NOT NULL,
+  `deskripsi` text DEFAULT NULL,
+  `file` varchar(255) NOT NULL,
+  `is_published` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
 -- Table structure for table `registration_settings`
 --
 
@@ -157,6 +171,12 @@ ALTER TABLE `registrasi_anggota`
   ADD UNIQUE KEY `email` (`email`);
 
 --
+-- Indexes for table `produk_hukum`
+--
+ALTER TABLE `produk_hukum`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indexes for table `registration_settings`
 --
 ALTER TABLE `registration_settings`
@@ -198,6 +218,12 @@ ALTER TABLE `pengurus`
 --
 ALTER TABLE `registrasi_anggota`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=84;
+
+--
+-- AUTO_INCREMENT for table `produk_hukum`
+--
+ALTER TABLE `produk_hukum`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
 
 --
 -- AUTO_INCREMENT for table `registration_settings`

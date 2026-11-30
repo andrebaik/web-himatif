@@ -50,6 +50,16 @@ export interface Pengurus {
   updated_at?: string
 }
 
+export interface ProdukHukum {
+  id: number
+  judul: string
+  deskripsi?: string
+  file: string
+  is_published: boolean
+  created_at?: string
+  updated_at?: string
+}
+
 export interface Registrasi {
   id: number
   nama_lengkap: string
