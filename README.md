@@ -132,6 +132,8 @@ web-himatif/
 │   │   └── server.js              # Entry point
 │   ├── public/image/              # Uploaded images
 │   ├── public/dokumen/            # Uploaded PDF produk hukum
+│   ├── scripts/
+│   │   └── create-superadmin.js   # Buat akun admin pertama
 │   └── package.json
 │
 ├── himatif-fe-new/                # Frontend SPA
@@ -198,8 +200,14 @@ cp .env.example .env
 # DB_HOST=localhost
 # DB_USER=root
 # DB_PASSWORD=your_password
-# DB_NAME=himatif
+# DB_NAME=db_himatif_web
 # JWT_SECRET=your_secret_key
+
+# Import struktur database
+mysql -u root -p db_himatif_web < database/db_himatif_web.sql
+
+# Buat akun super_admin pertama (dump SQL hanya berisi struktur)
+npm run create-superadmin -- --email admin@himatif.local --name "Super Admin" --password "Rahasia123"
 
 # Start development server
 npm run dev

@@ -5,7 +5,8 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "create-superadmin": "node scripts/create-superadmin.js"
   },
   "dependencies": {
     "express": "^5.1.0",

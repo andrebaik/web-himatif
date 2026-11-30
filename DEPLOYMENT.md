@@ -33,19 +33,32 @@ mysql -u root -p -e "CREATE DATABASE db_himatif_web CHARACTER SET utf8mb4 COLLAT
 mysql -u root -p db_himatif_web < himatif-be-new/database/db_himatif_web.sql
 ```
 
-Dump hanya berisi struktur tabel, **belum ada akun admin**. Buat akun `super_admin` pertama:
+Dump hanya berisi struktur tabel, **belum ada akun admin**. Buat akun `super_admin` pertama dengan skrip bawaan:
+
+```bash
+cd himatif-be-new
+npm run create-superadmin -- \
+  --email admin@himatif.itg.ac.id \
+  --name "Super Admin" \
+  --password "GANTI_PASSWORD_INI"
+```
+
+Skrip akan menolak email duplikat; tambahkan `--force` bila ingin mengganti password akun yang sudah ada. Setelah login, akun lain (admin/teknologi/informasi) dibuat dari menu **Users** di panel admin.
+
+<details>
+<summary>Alternatif manual tanpa skrip</summary>
 
 ```bash
 cd himatif-be-new
 node -e "require('bcrypt').hash('GANTI_PASSWORD_INI', 10).then(h => console.log(h))"
 ```
 
-Lalu masukkan hash yang muncul ke database:
-
 ```sql
 INSERT INTO users (email, password, full_name, role, is_active)
 VALUES ('admin@himatif.itg.ac.id', '<hash-dari-perintah-di-atas>', 'Super Admin', 'super_admin', 1);
 ```
+
+</details>
 
 ## 2b. Migrasi Data dari Database Lokal (opsional)
 
@@ -117,8 +130,8 @@ pm2 startup
 Pastikan folder upload bisa ditulis:
 
 ```bash
-mkdir -p public/image
-chmod -R 775 public/image
+mkdir -p public/image public/dokumen
+chmod -R 775 public/image public/dokumen
 ```
 
 ## 4. Build Frontend
@@ -158,7 +171,7 @@ server {
     listen 80;
     server_name api.himatif.itg.ac.id;
 
-    client_max_body_size 10M;
+    client_max_body_size 30M;   # PDF produk hukum maksimal 25 MB
 
     location / {
         proxy_pass http://127.0.0.1:4000;
@@ -198,3 +211,48 @@ certbot --nginx -d himatif.itg.ac.id -d api.himatif.itg.ac.id
 - Rate limit aspirasi disimpan di memori proses; batas 5 kiriman / 10 menit per IP akan reset saat backend di-restart.
 - Token JWT berlaku 6 jam; user harus login ulang setelahnya.
 - Backend memakai zona waktu `+07:00` (WIB) untuk koneksi database.
+
+## Menjalankan di Laptop (demo lokal)
+
+Dipakai saat memperlihatkan aplikasi dari laptop tanpa server kampus. Semua berjalan di satu mesin.
+
+```bash
+# 1. Database kosong + akun admin
+mysql -u root -p -e "CREATE DATABASE db_himatif_web CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+mysql -u root -p db_himatif_web < himatif-be-new/database/db_himatif_web.sql
+
+cd himatif-be-new
+cp .env.example .env          # isi DB_PASSWORD, JWT_SECRET; NODE_ENV=development
+npm ci
+npm run create-superadmin -- --email admin@himatif.local --name "Super Admin" --password "Rahasia123"
+npm start                     # backend di http://localhost:4000
+
+# 2. Frontend (terminal lain)
+cd himatif-fe-new
+cp .env.example .env          # VITE_API_URL=http://localhost:4000
+npm ci
+npm run dev                   # buka http://localhost:5173
+```
+
+Login di `/login` memakai akun yang baru dibuat, lalu tambah akun lain lewat menu **Users**.
+
+### Diakses dari perangkat lain (proyektor / HP / laptop lain)
+
+Supaya perangkat lain bisa membuka aplikasi, frontend dan backend harus mendengarkan alamat jaringan, bukan `localhost` saja:
+
+```bash
+# backend: PORT=4000 dan host 0.0.0.0 (default Express sudah 0.0.0.0)
+# frontend
+npm run dev -- --host 0.0.0.0
+```
+
+Lalu di `.env` backend isi `CORS_ORIGIN` dengan alamat laptop di jaringan lokal, misal:
+
+```
+CORS_ORIGIN=http://192.168.1.10:5173
+VITE_API_URL=http://192.168.1.10:4000
+```
+
+`VITE_API_URL` ditanam saat dev server dijalankan, jadi jalankan ulang `npm run dev` setelah mengubahnya. Buka `http://192.168.1.10:5173` dari perangkat lain.
+
+> Untuk demo tanpa jaringan sama sekali, cukup laptop yang sama: `http://localhost:5173`.
