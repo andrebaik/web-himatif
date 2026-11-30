@@ -46,6 +46,37 @@ INSERT INTO users (email, password, full_name, role, is_active)
 VALUES ('admin@himatif.itg.ac.id', '<hash-dari-perintah-di-atas>', 'Super Admin', 'super_admin', 1);
 ```
 
+## 2b. Migrasi Data dari Database Lokal (opsional)
+
+Dump SQL di repo **hanya berisi struktur tabel, tanpa data**. Jika ingin membawa data yang sudah ada (berita, pengurus, pendaftar, users), export dari database lokal lalu import di server.
+
+### Export dari lokal
+
+```bash
+mysqldump -u root -p --single-transaction --routines --triggers db_himatif_web > himatif_data.sql
+```
+
+### Import di server
+
+```bash
+mysql -u root -p db_himatif_web < himatif_data.sql
+```
+
+### File gambar upload
+
+Folder `himatif-be-new/public/image/` **tidak ikut git** (di-ignore). Salin manual:
+
+```bash
+# dari komputer lokal, setelah folder tujuan ada di server
+rsync -avz himatif-be-new/public/image/ user@server:/var/www/web-himatif/himatif-be-new/public/image/
+```
+
+Atau zip folder tersebut lalu `scp` ke server.
+
+> **Keamanan:** dump `users` berisi hash password admin. Setelah import:
+> - ganti password akun admin lewat panel, atau buat ulang super_admin seperti di bagian 2, dan
+> - pastikan `JWT_SECRET` di server baru berbeda dari server lama.
+
 ## 3. Setup Backend
 
 ```bash
@@ -144,6 +175,7 @@ certbot --nginx -d himatif.itg.ac.id -d api.himatif.itg.ac.id
 - [ ] `CORS_ORIGIN` berisi domain frontend yang benar
 - [ ] `VITE_API_URL` mengarah ke domain API dan frontend sudah di-build ulang
 - [ ] Akun `super_admin` pertama sudah dibuat
+- [ ] Data lama dimigrasi bila diperlukan (lihat bagian 2b)
 - [ ] Folder `himatif-be-new/public/image/` writable dan rutin di-backup
 - [ ] Database rutin di-backup (`mysqldump`)
 - [ ] HTTPS aktif
