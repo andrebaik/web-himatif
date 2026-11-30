@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Gauge, Users, UsersThree, Newspaper, ClipboardText, Gear, UserCircle, SignOut
+  Gauge, Users, UsersThree, Newspaper, ClipboardText, FilePdf, ChatCircleDots, Gear, UserCircle, SignOut
 } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthContext'
@@ -21,6 +21,8 @@ export default function AdminMobileSidebar({ onClose }: AdminMobileSidebarProps)
     { label: 'Kelola Pengurus', to: '/admin/pengurus', icon: UsersThree, roles: ['super_admin', 'admin'] },
     { label: 'Kelola Berita', to: '/admin/berita', icon: Newspaper, roles: ['super_admin', 'admin', 'informasi'] },
     { label: 'Pendaftaran', to: '/admin/registrasi', icon: ClipboardText, roles: ['super_admin', 'admin', 'informasi'] },
+    { label: 'Produk Hukum', to: '/admin/produk-hukum', icon: FilePdf, roles: ['super_admin', 'admin', 'informasi'] },
+    { label: 'Aspirasi', to: '/admin/aspirasi', icon: ChatCircleDots, roles: ['super_admin', 'admin', 'informasi'] },
     { label: 'Pengaturan', to: '/admin/pengaturan', icon: Gear, roles: ['super_admin', 'admin'] },
     { label: 'Profil Saya', to: '/admin/profil', icon: UserCircle, roles: ['super_admin', 'admin', 'informasi'] },
   ]

@@ -6,6 +6,7 @@ const navItems = [
   { label: 'Pengurus', link: '/pengurus' },
   { label: 'Berita', link: '/berita' },
   { label: 'AD/ART', link: '/produk-hukum' },
+  { label: 'Aspirasi', link: '/aspirasi' },
   { label: 'Kontak', link: '/kontak' },
 ]
 

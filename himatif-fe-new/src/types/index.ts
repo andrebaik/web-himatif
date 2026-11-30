@@ -60,6 +60,26 @@ export interface ProdukHukum {
   updated_at?: string
 }
 
+export type AspirasiKategori = 'Aspirasi' | 'Saran' | 'Kritik' | 'Pertanyaan' | 'Lainnya'
+
+export type AspirasiStatus = 'pending' | 'published' | 'hidden'
+
+export interface Aspirasi {
+  id: number
+  nama: string
+  kategori: AspirasiKategori
+  pesan: string
+  kontak?: string | null
+  is_anonymous: boolean
+  status: AspirasiStatus
+  tanggapan?: string | null
+  tanggapan_at?: string | null
+  created_at?: string
+  updated_at?: string
+}
+
+export type AspirasiPublic = Omit<Aspirasi, 'kontak' | 'status'>
+
 export interface Registrasi {
   id: number
   nama_lengkap: string

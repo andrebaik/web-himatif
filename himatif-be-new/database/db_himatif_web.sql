@@ -24,6 +24,24 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `aspirasi`
+--
+
+CREATE TABLE `aspirasi` (
+  `id` int(11) NOT NULL,
+  `nama` varchar(60) NOT NULL,
+  `kategori` enum('Aspirasi','Saran','Kritik','Pertanyaan','Lainnya') NOT NULL DEFAULT 'Aspirasi',
+  `pesan` text NOT NULL,
+  `kontak` varchar(120) DEFAULT NULL,
+  `is_anonymous` tinyint(1) NOT NULL DEFAULT 0,
+  `status` enum('pending','published','hidden') NOT NULL DEFAULT 'published',
+  `tanggapan` text DEFAULT NULL,
+  `tanggapan_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
 -- Table structure for table `berita`
 --
 
@@ -143,6 +161,14 @@ CREATE TABLE `users` (
 --
 
 --
+-- Indexes for table `aspirasi`
+--
+ALTER TABLE `aspirasi`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_status` (`status`),
+  ADD KEY `idx_kategori` (`kategori`);
+
+--
 -- Indexes for table `berita`
 --
 ALTER TABLE `berita`
@@ -194,6 +220,12 @@ ALTER TABLE `users`
 --
 -- AUTO_INCREMENT for dumped tables
 --
+
+--
+-- AUTO_INCREMENT for table `aspirasi`
+--
+ALTER TABLE `aspirasi`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
 
 --
 -- AUTO_INCREMENT for table `berita`

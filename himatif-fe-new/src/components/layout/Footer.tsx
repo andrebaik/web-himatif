@@ -51,6 +51,7 @@ export default function Footer() {
                 <li><Link to="/pengurus" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Pengurus</Link></li>
                 <li><Link to="/berita" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Berita</Link></li>
                 <li><Link to="/produk-hukum" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Produk Hukum</Link></li>
+                <li><Link to="/aspirasi" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Aspirasi</Link></li>
                 <li><Link to="/kontak" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Kontak</Link></li>
                 <li><Link to="/join" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Gabung</Link></li>
               </ul>

@@ -10,6 +10,7 @@ import BeritaDetail from '@/pages/BeritaDetail'
 import KontakPage from '@/pages/KontakPage'
 import JoinPage from '@/pages/JoinPage'
 import ProdukHukumPage from '@/pages/ProdukHukumPage'
+import AspirasiPage from '@/pages/AspirasiPage'
 import LoginPage from '@/pages/LoginPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import Dashboard from '@/pages/admin/Dashboard'
@@ -18,6 +19,7 @@ import AdminPengurus from '@/pages/admin/Pengurus'
 import AdminBerita from '@/pages/admin/Berita'
 import AdminRegistrasi from '@/pages/admin/Registrasi'
 import AdminProdukHukum from '@/pages/admin/ProdukHukum'
+import AdminAspirasi from '@/pages/admin/Aspirasi'
 import Pengaturan from '@/pages/admin/Pengaturan'
 import AdminProfile from '@/pages/admin/Profile'
 
@@ -35,6 +37,7 @@ function App() {
             <Route path="/kontak" element={<KontakPage />} />
             <Route path="/join" element={<JoinPage />} />
             <Route path="/produk-hukum" element={<ProdukHukumPage />} />
+            <Route path="/aspirasi" element={<AspirasiPage />} />
           </Route>
 
           <Route path="/login" element={<LoginPage />} />
@@ -46,6 +49,7 @@ function App() {
             <Route path="berita" element={<AdminBerita />} />
             <Route path="registrasi" element={<AdminRegistrasi />} />
             <Route path="produk-hukum" element={<AdminProdukHukum />} />
+            <Route path="aspirasi" element={<AdminAspirasi />} />
             <Route path="pengaturan" element={<Pengaturan />} />
             <Route path="profil" element={<AdminProfile />} />
           </Route>

@@ -24,7 +24,7 @@ export default function AdminLayout() {
         <AdminMobileSidebar onClose={() => setMobileSidebarOpen(false)} />
       </Sheet>
 
-      <div className="flex-1 md:ml-64">
+      <div className="flex-1 md:ml-64 min-w-0">
         <AdminHeader onMenuClick={() => setMobileSidebarOpen(true)} />
 
         <main className="p-6">
