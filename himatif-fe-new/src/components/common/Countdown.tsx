@@ -1,47 +1,19 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useCountdown } from '@/hooks/useCountdown'
 
 interface CountdownProps {
   targetDate: string | Date
   onEnd?: () => void
+  /**
+   * Selisih waktu server dengan waktu perangkat (ms).
+   * Positif berarti jam server lebih maju. Dipakai supaya hitung mundur
+   * tetap akurat walau jam pengunjung tidak tepat.
+   */
+  serverOffsetMs?: number
 }
 
-export default function Countdown({ targetDate, onEnd }: CountdownProps) {
-  const calculateTimeLeft = useCallback(() => {
-    const difference = new Date(targetDate).getTime() - new Date().getTime()
-    if (difference <= 0) {
-      return { days: 0, hours: 0, minutes: 0, seconds: 0 }
-    }
-    return {
-      days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-      hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-      minutes: Math.floor((difference / (1000 * 60)) % 60),
-      seconds: Math.floor((difference / 1000) % 60),
-    }
-  }, [targetDate])
-
-  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft)
-  const firedRef = useRef(false)
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft())
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [calculateTimeLeft])
-
-  useEffect(() => {
-    const isFinished =
-      timeLeft.days === 0 && timeLeft.hours === 0 && timeLeft.minutes === 0 && timeLeft.seconds === 0
-
-    if (isFinished && !firedRef.current) {
-      firedRef.current = true
-      onEnd?.()
-    }
-
-    if (!isFinished) {
-      firedRef.current = false
-    }
-  }, [timeLeft, onEnd])
+/** Tampilan ringkas — dipakai di panel admin dan tempat yang butuh versi kecil. */
+export default function Countdown({ targetDate, onEnd, serverOffsetMs = 0 }: CountdownProps) {
+  const { timeLeft } = useCountdown(targetDate, serverOffsetMs, onEnd)
 
   const units = [
     { label: 'Hari', value: timeLeft.days },
@@ -55,7 +27,7 @@ export default function Countdown({ targetDate, onEnd }: CountdownProps) {
       {units.map((unit) => (
         <div key={unit.label} className="text-center">
           <div className="w-16 h-16 md:w-20 md:h-20 rounded-lg bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center">
-            <span className="text-2xl md:text-3xl font-bold text-primary">
+            <span className="text-2xl md:text-3xl font-bold text-primary tabular-nums">
               {String(unit.value).padStart(2, '0')}
             </span>
           </div>

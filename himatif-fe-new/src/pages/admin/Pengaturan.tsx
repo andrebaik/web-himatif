@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { CalendarBlank, Clock, Timer } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
@@ -18,12 +18,28 @@ const toLocalInput = (value: string | null | undefined) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+const formatWib = (value: string | Date) =>
+  new Date(value).toLocaleString('id-ID', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+    timeZone: 'Asia/Jakarta',
+  })
+
+const PRESETS = [
+  { label: '1 jam lagi', hours: 1 },
+  { label: 'Besok', hours: 24 },
+  { label: '1 minggu lagi', hours: 24 * 7 },
+]
+
 export default function Pengaturan() {
   useDocumentTitle('Pengaturan')
   const [status, setStatus] = useState<RegistrationStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [saved, setSaved] = useState(false)
+  const [serverOffsetMs, setServerOffsetMs] = useState(0)
+  const [nowTick, setNowTick] = useState(() => Date.now())
   const [form, setForm] = useState({
     registration_open: '',
     registration_close: '',
@@ -32,6 +48,11 @@ export default function Pengaturan() {
 
   useEffect(() => {
     Promise.all([loadSettings(), loadStatus()])
+  }, [])
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowTick(Date.now()), 1000)
+    return () => clearInterval(timer)
   }, [])
 
   const loadSettings = () => {
@@ -51,9 +72,19 @@ export default function Pengaturan() {
 
   const loadStatus = () => {
     getStatusApi()
-      .then((res) => { if (res.data) setStatus(res.data) })
+      .then((res) => {
+        if (res.data) {
+          setStatus(res.data)
+          if (res.data.server_time) {
+            const server = new Date(res.data.server_time).getTime()
+            if (!Number.isNaN(server)) setServerOffsetMs(server - Date.now())
+          }
+        }
+      })
       .catch(() => {})
   }
+
+  const serverNow = useMemo(() => new Date(nowTick + serverOffsetMs), [nowTick, serverOffsetMs])
 
   const formatMySQL = (val: string) => {
     if (!val) return undefined
@@ -61,8 +92,16 @@ export default function Pengaturan() {
     return val.replace('T', ' ') + ':00'
   }
 
+  const applyPreset = (hours: number) => {
+    const target = new Date(nowTick + hours * 60 * 60 * 1000)
+    target.setMinutes(0, 0, 0)
+    setForm((prev) => ({ ...prev, registration_open: toLocalInput(target.toISOString()) }))
+    setSaved(false)
+  }
+
   const handleSave = async () => {
     setError('')
+    setSaved(false)
 
     if (form.registration_open && form.registration_close) {
       if (new Date(form.registration_close) <= new Date(form.registration_open)) {
@@ -79,6 +118,8 @@ export default function Pengaturan() {
         is_active: form.is_active,
       })
       await Promise.all([loadSettings(), loadStatus()])
+      setSaved(true)
+      setTimeout(() => setSaved(false), 4000)
     } catch (err) {
       const message =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
@@ -89,10 +130,12 @@ export default function Pengaturan() {
     }
   }
 
-  const openPreview =
-    form.registration_open && new Date(form.registration_open).getTime() > Date.now()
-      ? new Date(form.registration_open)
-      : null
+  const openPreview = useMemo(() => {
+    if (!form.registration_open) return null
+    const target = new Date(form.registration_open)
+    if (Number.isNaN(target.getTime())) return null
+    return target.getTime() > serverNow.getTime() ? target : null
+  }, [form.registration_open, serverNow])
 
   const statusConfig: Record<string, { label: string; color: string }> = {
     open: { label: 'Terbuka', color: 'bg-green-500/15 text-green-400 border-green-500/20' },
@@ -135,19 +178,23 @@ export default function Pengaturan() {
         ) : status ? (
           <div className="space-y-2">
             <p className="text-sm text-[#a3a3a3]">{status.message}</p>
-            <div className="flex gap-6 text-sm">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
               {status.registration_open && (
                 <div className="flex items-center gap-2 text-[#a3a3a3]">
                   <CalendarBlank size={14} />
-                  <span>Buka: {new Date(status.registration_open).toLocaleString('id-ID')}</span>
+                  <span>Buka: {formatWib(status.registration_open)} WIB</span>
                 </div>
               )}
               {status.registration_close && (
                 <div className="flex items-center gap-2 text-[#a3a3a3]">
                   <Clock size={14} />
-                  <span>Tutup: {new Date(status.registration_close).toLocaleString('id-ID')}</span>
+                  <span>Tutup: {formatWib(status.registration_close)} WIB</span>
                 </div>
               )}
+            </div>
+            <div className="flex items-center gap-2 text-xs text-[#a3a3a3]">
+              <Timer size={12} />
+              <span>Waktu server: {formatWib(serverNow.toISOString())} WIB</span>
             </div>
           </div>
         ) : (
@@ -161,8 +208,11 @@ export default function Pengaturan() {
         transition={{ duration: 0.4, delay: 0.2, ease: [0.32, 0.72, 0, 1] }}
         className="bg-[#121212] border border-[#222222]/50 rounded-2xl p-6"
       >
-        <h2 className="text-base font-semibold text-[#fafafa] mb-1">Pengaturan Pendaftaran</h2>
-        <p className="text-sm text-[#a3a3a3] mb-5">Atur jadwal buka-tutup dan status pendaftaran</p>
+        <h2 className="text-base font-semibold text-[#fafafa] mb-1">Jadwalkan Pembukaan Pendaftaran</h2>
+        <p className="text-sm text-[#a3a3a3] mb-5">
+          Tentukan kapan pendaftaran otomatis dibuka. Hitung mundur akan tampil di halaman
+          pendaftaran setelah pendaftaran diaktifkan.
+        </p>
 
         {loading ? (
           <div className="space-y-4">
@@ -172,20 +222,38 @@ export default function Pengaturan() {
         ) : (
           <div className="space-y-5">
             <div className="space-y-2">
-              <Label className="text-sm text-[#a3a3a3]">Tanggal Buka Pendaftaran</Label>
+              <Label className="text-sm text-[#a3a3a3]">Tanggal Buka Pendaftaran (WIB)</Label>
               <Input
                 type="datetime-local"
                 value={form.registration_open}
-                onChange={(e) => setForm({ ...form, registration_open: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, registration_open: e.target.value })
+                  setSaved(false)
+                }}
                 className="bg-[#1a1a1a] border-[#222222]/50 rounded-xl"
               />
+              <div className="flex flex-wrap gap-2 pt-1">
+                {PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => applyPreset(preset.hours)}
+                    className="rounded-full border border-[#2a2a2a] bg-[#1a1a1a] px-3 py-1 text-xs text-[#d4d4d4] transition-colors hover:border-[#f97316]/50 hover:text-[#f97316]"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm text-[#a3a3a3]">Tanggal Tutup Pendaftaran</Label>
+              <Label className="text-sm text-[#a3a3a3]">Tanggal Tutup Pendaftaran (WIB)</Label>
               <Input
                 type="datetime-local"
                 value={form.registration_close}
-                onChange={(e) => setForm({ ...form, registration_close: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, registration_close: e.target.value })
+                  setSaved(false)
+                }}
                 className="bg-[#1a1a1a] border-[#222222]/50 rounded-xl"
               />
             </div>
@@ -196,26 +264,42 @@ export default function Pengaturan() {
                   <Timer size={14} />
                   Hitung mundur menuju pembukaan (pratinjau)
                 </div>
-                <Countdown targetDate={openPreview} />
+                <Countdown
+                  targetDate={openPreview}
+                  serverOffsetMs={serverOffsetMs}
+                  onEnd={loadStatus}
+                />
+                <p className="mt-3 text-center text-xs text-[#a3a3a3]">
+                  Dibuka otomatis pada {formatWib(openPreview.toISOString())} WIB
+                </p>
               </div>
             ) : form.registration_open ? (
               <p className="text-xs text-[#a3a3a3]">
                 Tanggal buka sudah lewat — hitung mundur hanya tampil saat jadwal buka masih di depan.
               </p>
-            ) : null}
+            ) : (
+              <p className="text-xs text-[#a3a3a3]">
+                Pilih tanggal buka untuk melihat pratinjau hitung mundur.
+              </p>
+            )}
 
             <div className="flex items-center justify-between py-2">
               <div>
                 <Label className="text-sm text-[#fafafa] font-medium">Aktifkan Pendaftaran</Label>
                 <p className="text-xs text-[#a3a3a3]">
-                  {form.is_active
-                    ? 'Pendaftaran terbuka otomatis sesuai jadwal.'
+                  {form.registration_open && form.registration_close
+                    ? 'Jadwal buka-tutup di atas yang menentukan status. Saklar ini hanya berlaku bila jadwal kosong.'
+                    : form.is_active
+                    ? 'Tanpa jadwal, pendaftaran dibuka manual.'
                     : 'Pendaftaran tidak akan terbuka sampai diaktifkan.'}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setForm({ ...form, is_active: !form.is_active })}
+                onClick={() => {
+                  setForm({ ...form, is_active: !form.is_active })
+                  setSaved(false)
+                }}
                 className={`relative w-12 h-6 rounded-full transition-colors flex items-center px-0.5 ${
                   form.is_active ? 'bg-[#f97316]' : 'bg-[#222222]'
                 }`}
@@ -226,6 +310,7 @@ export default function Pengaturan() {
               </button>
             </div>
             {error && <p className="text-sm text-red-400">{error}</p>}
+            {saved && <p className="text-sm text-green-400">Pengaturan tersimpan.</p>}
             <Button onClick={handleSave} disabled={saving} className="w-full rounded-full h-11">
               {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
             </Button>

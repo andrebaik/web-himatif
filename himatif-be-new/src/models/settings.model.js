@@ -55,20 +55,28 @@ const Settings = {
       return { status: 'not_configured', message: 'Pendaftaran belum dikonfigurasi.', ...meta };
     }
 
+    const now = new Date();
+    const open = settings.registration_open ? new Date(settings.registration_open) : null;
+    const close = settings.registration_close ? new Date(settings.registration_close) : null;
+    const hasSchedule =
+      open && close && !Number.isNaN(open.getTime()) && !Number.isNaN(close.getTime());
+
+    // Jika jadwal buka-tutup diisi, jadwal yang menentukan status.
+    // Saklar is_active hanya dipakai saat tidak ada jadwal lengkap.
+    if (hasSchedule) {
+      if (now < open) {
+        return { status: 'not_started', message: 'Pendaftaran belum dibuka.', ...meta };
+      }
+
+      if (now > close) {
+        return { status: 'closed', message: 'Pendaftaran sudah ditutup.', ...meta };
+      }
+
+      return { status: 'open', message: 'Pendaftaran sedang dibuka.', ...meta };
+    }
+
     if (!settings.is_active) {
       return { status: 'inactive', message: 'Pendaftaran sedang tidak aktif.', ...meta };
-    }
-
-    const now = new Date();
-    const open = new Date(settings.registration_open);
-    const close = new Date(settings.registration_close);
-
-    if (now < open) {
-      return { status: 'not_started', message: 'Pendaftaran belum dibuka.', ...meta };
-    }
-
-    if (now > close) {
-      return { status: 'closed', message: 'Pendaftaran sudah ditutup.', ...meta };
     }
 
     return { status: 'open', message: 'Pendaftaran sedang dibuka.', ...meta };

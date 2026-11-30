@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Check, ArrowRight, WhatsappLogo } from '@phosphor-icons/react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button'
-import Countdown from '@/components/common/Countdown'
+import RollingCountdown from '@/components/common/RollingCountdown'
 import { createRegistrasiApi } from '@/api/registrasi.api'
 import { getStatusApi } from '@/api/settings.api'
 import type { RegistrationStatus } from '@/types'
@@ -60,8 +60,25 @@ export default function JoinPage() {
   const isOpen = status?.status === 'open'
   const closeDate = status?.registration_close
   const openAt = status?.registration_open ? new Date(status.registration_open) : null
+
+  // Hitung mundur memakai jam server agar tetap akurat walau jam perangkat salah.
+  const serverOffsetMs = useMemo(() => {
+    if (!status?.server_time) return 0
+    const server = new Date(status.server_time).getTime()
+    return Number.isNaN(server) ? 0 : server - Date.now()
+  }, [status?.server_time])
+
   const showOpenCountdown =
-    status?.status === 'not_started' && !!openAt && openAt.getTime() > Date.now()
+    status?.status === 'not_started' &&
+    !!openAt &&
+    openAt.getTime() > Date.now() + serverOffsetMs
+
+  const formatWib = (value: string | Date) =>
+    new Date(value).toLocaleString('id-ID', {
+      dateStyle: 'long',
+      timeStyle: 'short',
+      timeZone: 'Asia/Jakarta',
+    })
 
   return (
     <>
@@ -101,31 +118,23 @@ export default function JoinPage() {
                 {showOpenCountdown && openAt ? (
                   <div className="mt-6">
                     <p className="text-sm text-muted-foreground mb-3">Pendaftaran dibuka dalam:</p>
-                    <Countdown targetDate={openAt} onEnd={loadStatus} />
+                    <RollingCountdown
+                      targetDate={openAt}
+                      serverOffsetMs={serverOffsetMs}
+                      onEnd={loadStatus}
+                      size="md"
+                    />
                     <p className="text-xs text-muted-foreground mt-3">
-                      Jadwal buka:{' '}
-                      {openAt.toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' })}
+                      Jadwal buka: {formatWib(openAt)} WIB
                     </p>
                   </div>
                 ) : status.registration_open || status.registration_close ? (
                   <div className="mt-6 space-y-1 text-sm text-muted-foreground">
                     {status.registration_open && (
-                      <p>
-                        Jadwal buka:{' '}
-                        {new Date(status.registration_open).toLocaleString('id-ID', {
-                          dateStyle: 'long',
-                          timeStyle: 'short',
-                        })}
-                      </p>
+                      <p>Jadwal buka: {formatWib(status.registration_open)} WIB</p>
                     )}
                     {status.registration_close && (
-                      <p>
-                        Jadwal tutup:{' '}
-                        {new Date(status.registration_close).toLocaleString('id-ID', {
-                          dateStyle: 'long',
-                          timeStyle: 'short',
-                        })}
-                      </p>
+                      <p>Jadwal tutup: {formatWib(status.registration_close)} WIB</p>
                     )}
                   </div>
                 ) : null}
@@ -142,7 +151,12 @@ export default function JoinPage() {
                       <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                       Pendaftaran Dibuka
                     </div>
-                    <Countdown targetDate={closeDate} onEnd={loadStatus} />
+                    <RollingCountdown
+                      targetDate={closeDate}
+                      serverOffsetMs={serverOffsetMs}
+                      onEnd={loadStatus}
+                      size="md"
+                    />
                   </div>
                 )}
               </div>
