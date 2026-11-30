@@ -30,9 +30,52 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #222 transparent;
+/* Scrollbar bawaan disembunyikan di seluruh halaman sesuai permintaan.
+   Scroll tetap berfungsi lewat mouse, touchpad, touch, dan keyboard
+   (arrow keys / Page Down); hanya indikator visualnya yang hilang. */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+}
+
+/* Marquee kolase foto: baris atas jalan ke kanan, baris bawah ke kiri.
+   Loop mulus karena tiap baris berisi foto yang diduplikasi, jadi geser
+   50% = tepat satu set. Berhenti saat hero di-hover (kontrol pause), dan
+   mati total untuk pengguna prefers-reduced-motion. */
+@keyframes marquee-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 70s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marquee-right 70s linear infinite;
+}
+
+section:hover .animate-marquee-left,
+section:hover .animate-marquee-right {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none;
+  }
 }
 
 ::selection {

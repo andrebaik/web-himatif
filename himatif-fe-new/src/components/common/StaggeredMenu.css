@@ -62,18 +62,6 @@
   transform: translateX(-50%);
 }
 
-.sm-header-login {
-  font-size: 0.875rem;
-  color: rgba(163, 163, 163, 1);
-  text-decoration: none;
-  transition: color 0.3s ease;
-  white-space: nowrap;
-}
-
-.sm-header-login:hover {
-  color: rgba(250, 250, 250, 1);
-}
-
 .sm-header-join {
   display: inline-flex;
   align-items: center;

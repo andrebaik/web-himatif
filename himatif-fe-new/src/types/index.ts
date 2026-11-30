@@ -72,8 +72,10 @@ export interface RegistrationSettings {
 export interface RegistrationStatus {
   status: 'open' | 'not_started' | 'closed' | 'inactive' | 'not_configured'
   message: string
-  registration_open?: string
-  registration_close?: string
+  registration_open?: string | null
+  registration_close?: string | null
+  is_active?: boolean
+  server_time?: string
 }
 
 export interface ApiResponse<T> {

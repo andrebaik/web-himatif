@@ -26,13 +26,17 @@ export default function JoinPage() {
     alasan_bergabung: '',
   })
 
-  useEffect(() => {
+  const loadStatus = () => {
     getStatusApi()
       .then((res) => {
         if (res.data) setStatus(res.data)
       })
       .catch(() => {})
       .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    loadStatus()
   }, [])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -55,7 +59,9 @@ export default function JoinPage() {
 
   const isOpen = status?.status === 'open'
   const closeDate = status?.registration_close
-  const openTarget = new Date(Date.now() + 146 * 24 * 60 * 60 * 1000)
+  const openAt = status?.registration_open ? new Date(status.registration_open) : null
+  const showOpenCountdown =
+    status?.status === 'not_started' && !!openAt && openAt.getTime() > Date.now()
 
   return (
     <>
@@ -92,10 +98,37 @@ export default function JoinPage() {
                     : 'Pendaftaran Ditutup'}
                 </h2>
                 <p className="text-muted-foreground">{status.message}</p>
-                <div className="mt-6">
-                  <p className="text-sm text-muted-foreground mb-3">Pendaftaran dibuka dalam:</p>
-                  <Countdown targetDate={openTarget} />
-                </div>
+                {showOpenCountdown && openAt ? (
+                  <div className="mt-6">
+                    <p className="text-sm text-muted-foreground mb-3">Pendaftaran dibuka dalam:</p>
+                    <Countdown targetDate={openAt} onEnd={loadStatus} />
+                    <p className="text-xs text-muted-foreground mt-3">
+                      Jadwal buka:{' '}
+                      {openAt.toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' })}
+                    </p>
+                  </div>
+                ) : status.registration_open || status.registration_close ? (
+                  <div className="mt-6 space-y-1 text-sm text-muted-foreground">
+                    {status.registration_open && (
+                      <p>
+                        Jadwal buka:{' '}
+                        {new Date(status.registration_open).toLocaleString('id-ID', {
+                          dateStyle: 'long',
+                          timeStyle: 'short',
+                        })}
+                      </p>
+                    )}
+                    {status.registration_close && (
+                      <p>
+                        Jadwal tutup:{' '}
+                        {new Date(status.registration_close).toLocaleString('id-ID', {
+                          dateStyle: 'long',
+                          timeStyle: 'short',
+                        })}
+                      </p>
+                    )}
+                  </div>
+                ) : null}
               </div>
             </div>
           ) : (
@@ -109,7 +142,7 @@ export default function JoinPage() {
                       <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                       Pendaftaran Dibuka
                     </div>
-                    <Countdown targetDate={closeDate} />
+                    <Countdown targetDate={closeDate} onEnd={loadStatus} />
                   </div>
                 )}
               </div>

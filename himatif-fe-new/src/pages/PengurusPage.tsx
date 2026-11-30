@@ -3,6 +3,7 @@ import { InstagramLogo, LinkedinLogo, GithubLogo } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 import { Dialog } from '@/components/ui/dialog'
 import PengurusCard from '@/components/common/PengurusCard'
+import PhotoCollage from '@/components/common/PhotoCollage'
 import { getAllPengurusApi } from '@/api/pengurus.api'
 import type { Pengurus } from '@/types'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -99,6 +100,10 @@ export default function PengurusPage() {
     'Divisi Dana & Usaha',
   ]
 
+  const photoUrls = pengurus
+    .map((p) => assetUrl(p.foto))
+    .filter((url): url is string => Boolean(url))
+
   const sortedDivisi = Object.entries(groupedPengurus).sort(([a], [b]) => {
     const ai = divisiOrder.indexOf(a)
     const bi = divisiOrder.indexOf(b)
@@ -110,8 +115,9 @@ export default function PengurusPage() {
 
   return (
     <>
-      <section className="pt-28 pb-6 md:pt-36 md:pb-8">
-        <div className="mx-auto max-w-7xl px-4">
+      <section className="relative pt-32 pb-16 md:pt-44 md:pb-20 overflow-hidden">
+        <PhotoCollage photos={photoUrls} />
+        <div className="relative mx-auto max-w-7xl px-4">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

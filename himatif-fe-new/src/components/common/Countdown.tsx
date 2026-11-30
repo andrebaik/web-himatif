@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 
 interface CountdownProps {
   targetDate: string | Date
@@ -20,6 +20,7 @@ export default function Countdown({ targetDate, onEnd }: CountdownProps) {
   }, [targetDate])
 
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft)
+  const firedRef = useRef(false)
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -29,8 +30,16 @@ export default function Countdown({ targetDate, onEnd }: CountdownProps) {
   }, [calculateTimeLeft])
 
   useEffect(() => {
-    if (timeLeft.days === 0 && timeLeft.hours === 0 && timeLeft.minutes === 0 && timeLeft.seconds === 0) {
+    const isFinished =
+      timeLeft.days === 0 && timeLeft.hours === 0 && timeLeft.minutes === 0 && timeLeft.seconds === 0
+
+    if (isFinished && !firedRef.current) {
+      firedRef.current = true
       onEnd?.()
+    }
+
+    if (!isFinished) {
+      firedRef.current = false
     }
   }, [timeLeft, onEnd])
 

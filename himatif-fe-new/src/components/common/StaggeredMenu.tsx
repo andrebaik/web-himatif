@@ -401,14 +401,6 @@ const StaggeredMenu = ({
           </Link>
         </div>
         <div className="sm-header-ctas">
-          <a
-            href="https://hpm.himatifitg.com/login"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="sm-header-login"
-          >
-            Login HPM
-          </a>
           <Link to="/join" className="sm-header-join">
             Gabung Sekarang
           </Link>
